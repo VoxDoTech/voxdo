@@ -1,22 +1,21 @@
 import { sendTemplateEmail, type TemplateEmail } from "@acme/emails";
-
-import { hatchet } from "./client";
+import { task } from "@trigger.dev/sdk";
 
 /**
- * Sends a template email from the worker, with retries.
+ * Sends a template email from Trigger.dev, with retries.
  *
  * Enqueue it through `dispatchEmail` from `@acme/jobs`, which falls back to
- * sending inline when Hatchet isn't configured.
+ * sending inline when Trigger.dev isn't configured.
  */
-export const sendEmailTask = hatchet.task({
-  name: "send-email",
-  retries: 5,
-  backoff: { factor: 2, maxSeconds: 300 },
-  executionTimeout: "30s",
-  fn: async (rawInput) => {
-    // Hatchet passes all inputs as JsonObject — cast to the expected shape.
-    const input = rawInput as unknown as TemplateEmail;
-
+export const sendEmailTask = task({
+  id: "send-email",
+  retry: {
+    maxAttempts: 6,
+    factor: 2,
+    maxTimeoutInMs: 300_000,
+  },
+  maxDuration: 30,
+  run: async (input: TemplateEmail) => {
     await sendTemplateEmail(input);
 
     return { template: input.template, recipients: input.to.length };

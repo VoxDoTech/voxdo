@@ -1,27 +1,32 @@
 import { env, logger } from "@acme/config";
 import { sendTemplateEmail, type TemplateEmail } from "@acme/emails";
 import { deleteFromS3 } from "@acme/storage";
+import { tasks } from "@trigger.dev/sdk";
+
 import { type TranscribeNoteInput, transcribeNote } from "./transcription";
+import type { deleteAudioTask } from "./workflows/delete-audio";
+import type { sendEmailTask } from "./workflows/send-email";
+import type { transcribeAudioTask } from "./workflows/transcribe-audio";
 
 /**
- * App-facing entry of `@acme/jobs`: safe to import whether or not Hatchet is
- * configured. The Hatchet client (`./workflows`) is loaded lazily, only when
- * HATCHET_CLIENT_TOKEN is set — creating it without a token throws.
+ * App-facing entry of `@acme/jobs`: safe to import whether or not
+ * Trigger.dev is configured. Tasks are triggered by id through the
+ * Trigger.dev API (type-only imports keep the task modules — and their
+ * runtime dependencies — out of the app bundle).
  */
 
-/** Whether background work goes to Hatchet (HATCHET_CLIENT_TOKEN is set). */
-export const jobsEnabled = Boolean(env.HATCHET_CLIENT_TOKEN);
+/** Whether background work goes to Trigger.dev (TRIGGER_SECRET_KEY is set). */
+export const jobsEnabled = Boolean(env.TRIGGER_SECRET_KEY);
 
 /**
- * Sends a template email via the `send-email` Hatchet task (durable, with
- * retries) when Hatchet is configured; otherwise — or if enqueueing fails —
- * sends it right away in this process.
+ * Sends a template email via the `send-email` Trigger.dev task (durable,
+ * with retries) when Trigger.dev is configured; otherwise — or if
+ * triggering fails — sends it right away in this process.
  */
 export async function dispatchEmail(message: TemplateEmail): Promise<void> {
   if (jobsEnabled) {
     try {
-      const { sendEmailTask } = await import("./workflows/send-email");
-      await sendEmailTask.runNoWait(message);
+      await tasks.trigger<typeof sendEmailTask>("send-email", message);
       return;
     } catch (error) {
       logger.warn("jobs.enqueue_failed", {
@@ -45,8 +50,8 @@ export type DeferWork = (promise: Promise<unknown>) => void;
 
 /**
  * Transcribes a voice note via GigaAM: through the `transcribe-audio`
- * Hatchet task when configured; otherwise — or if enqueueing fails — runs
- * the transcription right away, registered via `defer` when the caller
+ * Trigger.dev task when configured; otherwise — or if triggering fails —
+ * runs the transcription right away, registered via `defer` when the caller
  * provides one (the oRPC context does inside a Next.js request).
  */
 export async function dispatchTranscription(
@@ -55,10 +60,10 @@ export async function dispatchTranscription(
 ): Promise<void> {
   if (jobsEnabled) {
     try {
-      const { transcribeAudioTask } = await import(
-        "./workflows/transcribe-audio"
+      await tasks.trigger<typeof transcribeAudioTask>(
+        "transcribe-audio",
+        input,
       );
-      await transcribeAudioTask.runNoWait(input);
       return;
     } catch (error) {
       logger.warn("jobs.enqueue_failed", {
@@ -85,14 +90,15 @@ export async function dispatchTranscription(
 
 /**
  * Deletes a voice note's recording from S3: through the `delete-note-audio`
- * Hatchet task (with retries) when configured; otherwise deletes it right
- * away in this process.
+ * Trigger.dev task (with retries) when configured; otherwise deletes it
+ * right away in this process.
  */
 export async function dispatchAudioDeletion(audioKey: string): Promise<void> {
   if (jobsEnabled) {
     try {
-      const { deleteAudioTask } = await import("./workflows/delete-audio");
-      await deleteAudioTask.runNoWait({ audioKey });
+      await tasks.trigger<typeof deleteAudioTask>("delete-note-audio", {
+        audioKey,
+      });
       return;
     } catch (error) {
       logger.warn("jobs.enqueue_failed", {

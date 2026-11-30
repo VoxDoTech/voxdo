@@ -30,8 +30,9 @@ export const env = createEnv({
     // Comma-separated list of emails granted `adminProcedure` access
     ADMIN_EMAILS: z.string().optional(),
 
-    // Hatchet (background jobs). Unset: @acme/jobs runs work inline.
-    HATCHET_CLIENT_TOKEN: z.string().optional(),
+    // Trigger.dev (background jobs). Unset: @acme/jobs runs work inline.
+    TRIGGER_SECRET_KEY: z.string().optional(),
+    TRIGGER_PROJECT_REF: z.string().optional(),
 
     // Self-hosted GigaAM transcription service (services/giga-am)
     GIGA_AM_URL: z.url().optional(),
@@ -71,7 +72,8 @@ export const env = createEnv({
     AUTH_GOOGLE_ID: process.env.AUTH_GOOGLE_ID,
     AUTH_GOOGLE_SECRET: process.env.AUTH_GOOGLE_SECRET,
     ADMIN_EMAILS: process.env.ADMIN_EMAILS,
-    HATCHET_CLIENT_TOKEN: process.env.HATCHET_CLIENT_TOKEN,
+    TRIGGER_SECRET_KEY: process.env.TRIGGER_SECRET_KEY,
+    TRIGGER_PROJECT_REF: process.env.TRIGGER_PROJECT_REF,
     GIGA_AM_URL: process.env.GIGA_AM_URL,
     STORAGE_DRIVER: process.env.STORAGE_DRIVER,
     BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN,

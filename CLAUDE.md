@@ -11,7 +11,7 @@ package scripts.
 
 ```bash
 bun dev                  # Next.js app on :3000 (turbo watch, @acme/app + deps)
-bun jobs:dev             # Hatchet worker (watch); needs HATCHET_CLIENT_TOKEN
+bun jobs:dev             # Trigger.dev dev server; needs TRIGGER_SECRET_KEY
 bun run build            # turbo build of everything
 bun typecheck            # tsc across all workspaces (needs ^build)
 bun check                # biome lint + format check
@@ -62,7 +62,7 @@ packages/config     @t3-oss/env-core `env`, structured `logger`, `paths`
 packages/db         Drizzle schema, env-aware client (node-postgres / Neon HTTP)
 packages/emails     React Email templates + send (Resend / nodemailer)
 packages/storage    S3 helpers (MinIO locally)
-packages/jobs       Hatchet tasks + worker (background jobs, emails)
+packages/jobs       Trigger.dev tasks + trigger.config.ts (background jobs)
 packages/ui         shadcn/ui components (Base UI), `cn`
 packages/validators shared Zod form schemas (+ bun:test tests)
 tooling/*           shared tsconfig, tailwind theme, GitHub Action setup
@@ -133,13 +133,19 @@ and run `tsc` by hand, build them first.
   get the role on sign-up / sign-in and always pass `adminProcedure`. Role
   checks live in `@acme/auth/roles` (no better-auth import — usable from
   `@acme/api`).
-- **Background jobs** (Hatchet, `packages/jobs`): declare tasks in
-  `src/workflows/` and register them in `src/worker.ts`. App code imports
-  only `@acme/jobs` (e.g. `dispatchEmail`), never `@acme/jobs/workflows` at
-  module level: creating the Hatchet client throws without
-  HATCHET_CLIENT_TOKEN. Without a token, `@acme/jobs` runs the work inline.
-  Task inputs must be JSON — emails travel as `TemplateEmail`
-  (`template` + `props`, see `packages/emails/templates.ts`).
+- **Background jobs** (Trigger.dev v4, `packages/jobs`): declare tasks in
+  `src/workflows/` with `task({ id, retry, run })` from `@trigger.dev/sdk`;
+  every file under `dirs` in `trigger.config.ts` is registered automatically.
+  `bun jobs:dev` runs the Trigger.dev dev server, `deploy` ships to the
+  cloud. App code imports only `@acme/jobs` (e.g. `dispatchEmail`), which
+  triggers tasks by id via `tasks.trigger<typeof …>` with type-only imports
+  — the task modules (and their `@acme/db`/storage deps) stay out of the
+  app bundle. Without TRIGGER_SECRET_KEY, `@acme/jobs` runs the work inline.
+  Task payloads must be JSON — emails travel as `TemplateEmail`
+  (`template` + `props`, see `packages/emails/templates.ts`). Env vars the
+  tasks need at runtime (POSTGRES_URL, AWS_S3_*, …) come from the
+  Trigger.dev dashboard for deployed runs; locally the dev server inherits
+  the root `.env` (the `dev` script preloads it).
 - `@acme/api` stays free of the concrete `Auth` type: callers resolve the
   session via `auth.api.getSession` and pass it into `createORPCContext`.
 - **Testing procedures**: `call(procedure, input, { context })` from

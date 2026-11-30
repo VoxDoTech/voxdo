@@ -35,8 +35,8 @@ const GIGA_AM_TIMEOUT_MS = 10 * 60 * 1000;
 /**
  * Downloads the recording from S3, sends it to the GigaAM
  * `/api/transcribe-sync` endpoint and writes the transcript back to the
- * note. Shared by the Hatchet task and the inline fallback — safe to call
- * from `@acme/jobs` without a Hatchet token.
+ * note. Shared by the Trigger.dev task and the inline fallback — safe to call
+ * from `@acme/jobs` without a Trigger.dev key.
  */
 export async function transcribeNote(
   input: TranscribeNoteInput,
@@ -123,7 +123,7 @@ export async function transcribeNote(
 
 /**
  * Marks the note failed — but only on the final attempt. Earlier failures
- * leave the note `processing` so the UI keeps polling through Hatchet
+ * leave the note `processing` so the UI keeps polling through Trigger.dev
  * retries.
  */
 async function fail(

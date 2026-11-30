@@ -16,8 +16,8 @@
   "scripts": {
     "build": "tsc",
     "clean": "git clean -xdf .cache .turbo dist node_modules",
-    "worker": "bun --env-file=../../.env --watch run src/worker.ts",
-    "start": "bun run src/worker.ts",
+    "dev": "bun --env-file=../../.env x trigger dev",
+    "deploy": "bun --env-file=../../.env x trigger deploy",
     "format": "biome format .",
     "lint": "biome lint .",
     "check": "biome check .",
@@ -28,12 +28,14 @@
     "@acme/db": "workspace:*",
     "@acme/emails": "workspace:*",
     "@acme/storage": "workspace:*",
-    "@hatchet-dev/typescript-sdk": "1.49.1",
-    "drizzle-orm": "0.45.4"
+    "@trigger.dev/sdk": "4.8.10",
+    "drizzle-orm": "0.45.4",
+    "import-in-the-middle": "3.6.0"
   },
   "devDependencies": {
     "@acme/tsconfig": "workspace:*",
     "@types/node": "26.6.11",
+    "trigger.dev": "4.8.10",
     "typescript": "7.0.2"
   }
 }

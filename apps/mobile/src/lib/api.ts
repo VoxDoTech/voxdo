@@ -13,12 +13,8 @@ import { z } from "zod";
 const envUrl = import.meta.env.VITE_API_URL as string | undefined;
 
 // Production builds must talk HTTPS — a cleartext endpoint would expose
-// the bearer token to network observers.
-if (import.meta.env.PROD && envUrl?.startsWith("http://")) {
-  throw new Error(
-    "VITE_API_URL must use https:// in production builds (http is dev-only)",
-  );
-}
+// the bearer token to network observers. This is enforced at build time in
+// vite.config.ts so a bad release fails fast instead of blanking the app.
 
 export const API_URL =
   envUrl ?? (import.meta.env.DEV ? "http://localhost:3000" : "");

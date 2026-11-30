@@ -37,8 +37,8 @@ export const auth = initAuth({
       void promise;
     }
   },
-  // Used by the emailOTP plugin and password reset. Goes through the Hatchet
-  // `send-email` task when HATCHET_CLIENT_TOKEN is set, inline otherwise.
+  // Used by the emailOTP plugin and password reset. Goes through the Trigger.dev
+  // `send-email` task when TRIGGER_SECRET_KEY is set, inline otherwise.
   sendEmail: async ({
     email,
     otp,

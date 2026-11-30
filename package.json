@@ -21,7 +21,7 @@
     "mobile:sync": "bun run --cwd apps/mobile cap:sync",
     "dev:all": "turbo watch dev --continue",
     "dev:next": "turbo watch dev -F @acme/app...",
-    "jobs:dev": "bun run --cwd packages/jobs worker",
+    "jobs:dev": "bun run --cwd packages/jobs dev",
     "format": "biome format . --skip-parse-errors",
     "format:fix": "biome format --write . --skip-parse-errors",
     "lint": "biome lint . --skip-parse-errors",

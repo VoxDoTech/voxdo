@@ -1,17 +1,12 @@
 /**
- * Hatchet client and task declarations (`@acme/jobs/workflows`).
+ * Trigger.dev task declarations (`@acme/jobs/workflows`).
  *
- * Importing this module creates the Hatchet client, which throws without
- * HATCHET_CLIENT_TOKEN. App code should go through `@acme/jobs` instead.
+ * These modules pull in the task runtime dependencies (`@acme/db`,
+ * `@acme/storage`, `@acme/emails`). App code should go through `@acme/jobs`
+ * instead, which triggers tasks by id with type-only imports.
  */
 
 export type { TranscribeNoteInput } from "../transcription";
-export { hatchet } from "./client";
 export { deleteAudioTask } from "./delete-audio";
-export type { HelloWorldInput } from "./hello-world";
-export { helloWorldTask } from "./hello-world";
-export type { ProcessDocumentInput } from "./multi-step";
-export { processDocumentWorkflow } from "./multi-step";
-export { scheduledWorkflow } from "./scheduled";
 export { sendEmailTask } from "./send-email";
 export { transcribeAudioTask } from "./transcribe-audio";
