@@ -1,5 +1,11 @@
 import type { RouterOutputs } from "@acme/api";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 import { Icon } from "./components/Icon";
 import { ToastProvider, useToast } from "./components/Toast";
@@ -8,8 +14,11 @@ import { initials } from "./lib/format";
 import { applyTheme, readTheme, storeTheme, type ThemeMode } from "./lib/theme";
 import { applyUpdate, checkForUpdate, markAppReady } from "./lib/updater";
 import {
+  getVoiceUploadsSnapshot,
   setVoiceUploadUser,
+  subscribeVoiceUploadErrors,
   subscribeVoiceUploadNotes,
+  subscribeVoiceUploads,
 } from "./lib/upload-queue";
 import { LoginScreen } from "./screens/Login";
 import { NoteDetailScreen } from "./screens/NoteDetail";
@@ -40,6 +49,11 @@ function Root() {
   const [updateReady, setUpdateReady] = useState<string | null>(null);
   const [updateDismissed, setUpdateDismissed] = useState(false);
   const lastUserId = useRef<string | null | undefined>(undefined);
+  const uploads = useSyncExternalStore(
+    subscribeVoiceUploads,
+    getVoiceUploadsSnapshot,
+    getVoiceUploadsSnapshot,
+  );
 
   // OTA updates: confirm the app booted fine (rollback protection), then
   // fetch and stage a newer web bundle in the background if one exists.
@@ -95,6 +109,27 @@ function Root() {
       }),
     [toast],
   );
+
+  useEffect(
+    () =>
+      subscribeVoiceUploadErrors(() => {
+        toast.show(
+          "Не удалось загрузить запись — можно повторить в диктофоне",
+          "error",
+        );
+      }),
+    [toast],
+  );
+
+  const uploadBadge = user
+    ? uploads.filter(
+        (item) =>
+          item.ownerId === user.id &&
+          (item.status === "queued" ||
+            item.status === "uploading" ||
+            item.status === "error"),
+      ).length
+    : 0;
 
   if (user === undefined) {
     return sessionError ? (
@@ -214,6 +249,11 @@ function Root() {
         >
           <span className="dock-record">
             <Icon name="mic" size={24} strokeWidth={1.9} />
+            {uploadBadge > 0 && (
+              <span className="dock-badge" aria-hidden="true">
+                {uploadBadge}
+              </span>
+            )}
           </span>
           <span>Записать</span>
         </button>

@@ -5,7 +5,7 @@ import type { RecordedAudio } from "./recorder";
 
 type VoiceNote = RouterOutputs["note"]["createVoice"];
 
-export type VoiceUploadStatus = "queued" | "uploading" | "done" | "error";
+type VoiceUploadStatus = "queued" | "uploading" | "done" | "error";
 
 export interface VoiceUploadItem {
   /** Also sent to the API as the idempotency key. */
@@ -34,6 +34,7 @@ const ITEMS_STORE = "items";
 const AUDIO_STORE = "audio";
 const MAX_ATTEMPTS = 3;
 const DONE_ITEMS_KEPT = 5;
+const UPLOAD_TIMEOUT_MS = 3 * 60 * 1000;
 
 function requestResult<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -96,6 +97,24 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(new Error("Загрузка зависла — повторим автоматически"));
+    }, ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
+}
+
 function errorMessage(cause: unknown): string {
   return cause instanceof Error && cause.message
     ? cause.message
@@ -120,6 +139,7 @@ class VoiceUploadQueue {
   private items: VoiceUploadItem[] = [];
   private listeners = new Set<() => void>();
   private noteListeners = new Set<(note: VoiceNote) => void>();
+  private errorListeners = new Set<(item: VoiceUploadItem) => void>();
   private memoryAudio = new Map<string, string>();
   private currentUserId: string | null = null;
   private dbPromise: Promise<IDBDatabase | null> | null = null;
@@ -138,6 +158,11 @@ class VoiceUploadQueue {
   subscribeNotes(listener: (note: VoiceNote) => void): () => void {
     this.noteListeners.add(listener);
     return () => this.noteListeners.delete(listener);
+  }
+
+  subscribeErrors(listener: (item: VoiceUploadItem) => void): () => void {
+    this.errorListeners.add(listener);
+    return () => this.errorListeners.delete(listener);
   }
 
   snapshot(): VoiceUploadItem[] {
@@ -179,7 +204,7 @@ class VoiceUploadQueue {
 
   retry(id: string): void {
     const item = this.items.find((entry) => entry.id === id);
-    if (!item || item.status !== "error") return;
+    if (item?.status !== "error") return;
     this.patchItem(id, { status: "queued", attempts: 0, error: null });
     void this.process();
   }
@@ -236,12 +261,16 @@ class VoiceUploadQueue {
         );
         const merged = new Map<string, VoiceUploadItem>();
         for (const item of stored) {
+          const interrupted =
+            item.status === "uploading" || item.status === "error";
           const restored: VoiceUploadItem = {
             ...item,
-            status: item.status === "uploading" ? "queued" : item.status,
+            status: interrupted ? "queued" : item.status,
+            attempts: interrupted ? 0 : item.attempts,
+            error: interrupted ? null : item.error,
           };
           merged.set(restored.id, restored);
-          if (item.status === "uploading") void this.persistItem(restored);
+          if (interrupted) void this.persistItem(restored);
         }
         for (const item of this.items) merged.set(item.id, item);
         this.items = [...merged.values()].sort(
@@ -355,7 +384,13 @@ class VoiceUploadQueue {
     this.memoryAudio.delete(id);
     void this.deleteStored(id);
     this.emit();
-    for (const listener of this.noteListeners) listener(note);
+    for (const listener of this.noteListeners) {
+      try {
+        listener(note);
+      } catch {
+        // UI notification must not turn a successful upload into a retry.
+      }
+    }
   }
 
   private async process(): Promise<void> {
@@ -374,13 +409,16 @@ class VoiceUploadQueue {
         try {
           const base64 = await this.readAudio(next.id);
           if (!base64) throw new Error("Аудио записи не найдено на устройстве");
-          const note = await api.note.createVoice({
-            audioBase64: base64,
-            mimeType: next.mimeType,
-            durationSec: next.durationSec,
-            folderId: next.folderId ?? undefined,
-            clientUploadId: next.id,
-          });
+          const note = await withTimeout(
+            api.note.createVoice({
+              audioBase64: base64,
+              mimeType: next.mimeType,
+              durationSec: next.durationSec,
+              folderId: next.folderId ?? undefined,
+              clientUploadId: next.id,
+            }),
+            UPLOAD_TIMEOUT_MS,
+          );
           this.completeItem(next.id, note);
         } catch (cause) {
           const attempts = next.attempts + 1;
@@ -398,6 +436,16 @@ class VoiceUploadQueue {
               attempts,
               error: message,
             });
+            const failed = this.items.find((item) => item.id === next.id);
+            if (failed) {
+              for (const listener of this.errorListeners) {
+                try {
+                  listener(failed);
+                } catch {
+                  // Error notification is best-effort; the queue must continue.
+                }
+              }
+            }
           }
         }
       }
@@ -417,6 +465,12 @@ export function subscribeVoiceUploadNotes(
   listener: (note: VoiceNote) => void,
 ): () => void {
   return voiceUploadQueue.subscribeNotes(listener);
+}
+
+export function subscribeVoiceUploadErrors(
+  listener: (item: VoiceUploadItem) => void,
+): () => void {
+  return voiceUploadQueue.subscribeErrors(listener);
 }
 
 export function getVoiceUploadsSnapshot(): VoiceUploadItem[] {

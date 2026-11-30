@@ -29,7 +29,6 @@ export function RecordScreen({ userId }: Props) {
   const toast = useToast();
   const recorderRef = useRef<VoiceRecorder | null>(null);
   const mountedRef = useRef(true);
-  const stoppingRef = useRef(false);
   const autoStoppedRef = useRef(false);
   const stopRef = useRef<() => void>(() => undefined);
   const [phase, setPhase] = useState<Phase>("idle");
@@ -54,30 +53,31 @@ export function RecordScreen({ userId }: Props) {
     };
   }, []);
 
-  const stopAndSave = useCallback(async () => {
+  const stopAndSave = useCallback(() => {
     const recorder = recorderRef.current;
-    if (!recorder || stoppingRef.current) return;
-    stoppingRef.current = true;
-    try {
-      const audio = await recorder.stop();
-      recorderRef.current = null;
-      await enqueueVoiceUpload({ ownerId: userId, audio, folderId });
-      if (!mountedRef.current) return;
+    if (!recorder) return;
+    recorderRef.current = null;
+    const audioPromise = recorder.stop();
+    if (mountedRef.current) {
       setElapsed(0);
       setPhase("idle");
-      navigator.vibrate?.([18, 40, 18]);
-      toast.show("Запись в очереди — можно записывать следующую", "success");
-    } catch (cause) {
-      recorder.cancel();
-      recorderRef.current = null;
-      if (!mountedRef.current) return;
-      setError(
-        cause instanceof Error ? cause.message : "Не удалось сохранить запись",
-      );
-      setPhase("error");
-    } finally {
-      stoppingRef.current = false;
     }
+    navigator.vibrate?.([18, 40, 18]);
+
+    void (async () => {
+      try {
+        const audio = await audioPromise;
+        await enqueueVoiceUpload({ ownerId: userId, audio, folderId });
+        toast.show("Запись в очереди — можно записывать следующую", "success");
+      } catch (cause) {
+        toast.show(
+          cause instanceof Error
+            ? cause.message
+            : "Не удалось сохранить запись",
+          "error",
+        );
+      }
+    })();
   }, [folderId, toast, userId]);
 
   const start = async () => {
@@ -132,9 +132,7 @@ export function RecordScreen({ userId }: Props) {
 
   // Auto-stop at the 2-minute limit.
   useEffect(() => {
-    stopRef.current = () => {
-      void stopAndSave();
-    };
+    stopRef.current = stopAndSave;
   });
 
   useEffect(() => {
@@ -173,7 +171,7 @@ export function RecordScreen({ userId }: Props) {
   const handleMain = () => {
     const recorder = recorderRef.current;
     if (recorder) {
-      void stopAndSave();
+      stopAndSave();
     } else {
       void start();
     }

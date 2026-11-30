@@ -120,6 +120,16 @@ and run `tsc` by hand, build them first.
 - **Calling the API**: in RSC `await api.post.list({...})` from
   `~/orpc/server`; in client components
   `useQuery(orpc.post.list.queryOptions({ input }))` from `~/orpc/react`.
+- **Mobile OTA updates** (`@capawesome/capacitor-live-update`, self-hosted):
+  `bun ota` in apps/mobile bumps the version, zips the web bundle and uploads
+  it to storage (`mobile-updates/<version>.zip` + `latest.json`). The server
+  serves the manifest with a presigned URL at `/api/mobile-update/latest`;
+  the app checks it on startup (`src/lib/updater.ts`), downloads newer
+  bundles in the background and applies them on reload or next cold start —
+  no APK reinstall for web-only changes. `readyTimeout` in capacitor.config
+  rolls back broken bundles; never re-stage a bundle that already exists on
+  the device (rollback loop). Native changes (plugins, permissions, config)
+  still require `bun apk` and a manual install.
 - **Schema change**: edit `packages/db/src/schema/<domain>/`, export from the
   domain `index.ts`, then `bun db:generate`, review and commit the SQL in
   `packages/db/migrations/`, and `bun db:migrate`. Use the `/db-change`

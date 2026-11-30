@@ -69,8 +69,13 @@ export async function checkForUpdate(): Promise<string | null> {
       });
     } catch (error) {
       const code = (error as { code?: string }).code;
-      // Already downloaded in a previous session — just stage it.
-      if (code !== "BUNDLE_ALREADY_EXISTS") throw error;
+      if (code === "BUNDLE_ALREADY_EXISTS") {
+        // Downloaded in a previous session but not running now, so either
+        // it is already staged (applies on its own) or the plugin rolled
+        // it back as broken — re-staging it would cause a rollback loop.
+        return null;
+      }
+      throw error;
     }
     await LiveUpdate.setNextBundle({ bundleId: manifest.version });
     return manifest.version;

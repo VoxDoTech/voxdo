@@ -95,6 +95,15 @@ export const createVoice = protectedProcedure
       .catch(async (error) => {
         // Compensating cleanup: don't leave an orphaned upload behind.
         await deleteFromS3(audioKey).catch(() => undefined);
+        if (input.clientUploadId) {
+          const existing = await context.db.query.Note.findFirst({
+            where: and(
+              eq(Note.userId, context.session.user.id),
+              eq(Note.clientUploadId, input.clientUploadId),
+            ),
+          });
+          if (existing) return [existing];
+        }
         throw error;
       });
     if (!note) {
