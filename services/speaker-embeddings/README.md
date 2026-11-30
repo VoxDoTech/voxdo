@@ -1,4 +1,5 @@
 ---
+
 title: Speaker Diarization Service
 emoji: "🎙️"
 colorFrom: blue
@@ -68,6 +69,7 @@ python app.py
 Диаризация аудио файла - определение "кто говорил когда".
 
 **Параметры:**
+
 - `file`: аудио файл (multipart/form-data, обязательный)
 - `num_speakers` (опционально): точное количество спикеров (int)
 - `min_speakers` (опционально): минимальное количество спикеров (int)
@@ -79,8 +81,8 @@ python app.py
 {
   "success": true,
   "segments": [
-    {"start": 0.0, "end": 3.5, "speaker": "SPEAKER_00"},
-    {"start": 3.7, "end": 7.2, "speaker": "SPEAKER_01"}
+    { "start": 0.0, "end": 3.5, "speaker": "SPEAKER_00" },
+    { "start": 3.7, "end": 7.2, "speaker": "SPEAKER_01" }
   ],
   "num_speakers": 2,
   "speakers": ["SPEAKER_00", "SPEAKER_01"],
