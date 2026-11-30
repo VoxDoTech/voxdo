@@ -19,12 +19,14 @@
     "build": "tsdown && tsc --tsBuildInfoFile dist/.tsbuildinfo",
     "clean": "git clean -xdf .cache .turbo dist node_modules",
     "dev": "tsc --tsBuildInfoFile dist/.tsbuildinfo",
-    "typecheck": "tsc --noEmit --emitDeclarationOnly false"
+    "typecheck": "tsc --noEmit --emitDeclarationOnly false",
+    "test": "bun test"
   },
   "dependencies": {
     "@acme/config": "workspace:*",
     "@aws-sdk/client-s3": "3.1181.0",
-    "@aws-sdk/s3-request-presigner": "3.1181.0"
+    "@aws-sdk/s3-request-presigner": "3.1181.0",
+    "@vercel/blob": "2.9.0"
   },
   "devDependencies": {
     "@acme/tsconfig": "workspace:*",

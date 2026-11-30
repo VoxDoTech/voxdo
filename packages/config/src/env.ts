@@ -36,6 +36,12 @@ export const env = createEnv({
     // Self-hosted GigaAM transcription service (services/giga-am)
     GIGA_AM_URL: z.url().optional(),
 
+    // Storage driver / Vercel Blob
+    STORAGE_DRIVER: z.enum(["s3", "vercel-blob"]).optional(),
+    BLOB_READ_WRITE_TOKEN: z.string().optional(),
+    BLOB_STORE_ID: z.string().optional(),
+    BLOB_ACCESS: z.enum(["private", "public"]).default("private"),
+
     // AWS S3
     AWS_S3_ENDPOINT: z.string().optional(),
     AWS_S3_FORCE_PATH_STYLE: z.string().optional(),
@@ -67,6 +73,10 @@ export const env = createEnv({
     ADMIN_EMAILS: process.env.ADMIN_EMAILS,
     HATCHET_CLIENT_TOKEN: process.env.HATCHET_CLIENT_TOKEN,
     GIGA_AM_URL: process.env.GIGA_AM_URL,
+    STORAGE_DRIVER: process.env.STORAGE_DRIVER,
+    BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN,
+    BLOB_STORE_ID: process.env.BLOB_STORE_ID,
+    BLOB_ACCESS: process.env.BLOB_ACCESS,
     AWS_S3_ENDPOINT: process.env.AWS_S3_ENDPOINT,
     AWS_S3_FORCE_PATH_STYLE: process.env.AWS_S3_FORCE_PATH_STYLE,
     AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID,
