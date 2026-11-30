@@ -1,0 +1,73 @@
+import { copyFileSync, existsSync, mkdirSync } from "node:fs";
+import { join } from "node:path";
+
+const root = join(import.meta.dir, "..");
+const isWindows = process.platform === "win32";
+
+async function run(
+  cmd: string[],
+  cwd = root,
+  env?: Record<string, string>,
+) {
+  console.log(`\n> ${cmd.join(" ")}`);
+  const proc = Bun.spawn(cmd, {
+    cwd,
+    stdout: "inherit",
+    stderr: "inherit",
+    env: env ? { ...process.env, ...env } : process.env,
+  });
+  if ((await proc.exited) !== 0) {
+    console.error(`Command failed: ${cmd.join(" ")}`);
+    process.exit(1);
+  }
+}
+
+await run(["bun", "run", "build"]);
+await run(["bun", "x", "cap", "sync", "android"]);
+// Gradle 8.x doesn't support very new JDKs (e.g. Java 25+). Prefer a
+// JDK 17-21 if one is lying around in the usual spots.
+function findJdk(): string | undefined {
+  const home = process.env.USERPROFILE ?? process.env.HOME ?? "";
+  const candidates = [
+    process.env.VOXDO_JAVA_HOME,
+    join(home, ".jdks", "jbr-21.0.11"),
+    join(home, ".jdks", "jbr-17"),
+    ...(isWindows
+      ? ["C:\\Program Files\\Android\\Android Studio\\jbr"]
+      : ["/opt/android-studio/jbr"]),
+  ].filter((c): c is string => Boolean(c));
+  for (const dir of candidates) {
+    const java = join(dir, "bin", isWindows ? "java.exe" : "java");
+    if (existsSync(java)) return dir;
+  }
+  return undefined;
+}
+
+const androidDir = join(root, "android");
+const jdk = findJdk();
+const gradleEnv = jdk ? { JAVA_HOME: jdk } : undefined;
+if (jdk) console.log(`Using JAVA_HOME: ${jdk}`);
+if (isWindows) {
+  await run(
+    ["cmd", "/c", "gradlew.bat", "assembleRelease"],
+    androidDir,
+    gradleEnv,
+  );
+} else {
+  await run(
+    [join(androidDir, "gradlew"), "assembleRelease"],
+    androidDir,
+    gradleEnv,
+  );
+}
+
+const src = join(root, "android/app/build/outputs/apk/release/app-release.apk");
+if (!existsSync(src)) {
+  console.error(`APK not found at ${src}`);
+  process.exit(1);
+}
+const outDir = join(root, "apk");
+mkdirSync(outDir, { recursive: true });
+const dest = join(outDir, "voxdo-release.apk");
+copyFileSync(src, dest);
+console.log(`\nAPK ready: ${dest}`);
