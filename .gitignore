@@ -62,3 +62,6 @@ CLAUDE.local.md
 test-results/
 playwright-report/
 blob-report/
+
+# trigger.dev local dev state
+.trigger

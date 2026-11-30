@@ -1,10 +1,9 @@
-import { Pool as NeonPool, neonConfig } from "@neondatabase/serverless";
-import { drizzle as drizzleNeon } from "drizzle-orm/neon-serverless";
-import { migrate as migrateNeon } from "drizzle-orm/neon-serverless/migrator";
+import { type NeonQueryFunction, neon } from "@neondatabase/serverless";
+import { readMigrationFiles } from "drizzle-orm/migrator";
+import { drizzle as drizzleNeonHttp } from "drizzle-orm/neon-http";
 import { drizzle as drizzlePg } from "drizzle-orm/node-postgres";
 import { migrate as migratePg } from "drizzle-orm/node-postgres/migrator";
 import { Pool } from "pg";
-import ws from "ws";
 
 import type { Database } from "../client";
 import { selectDbDriver } from "../driver";
@@ -20,10 +19,12 @@ import * as schema from "../schema";
  *
  * Replaces `drizzle-kit migrate`, which hides the database error behind a
  * spinner and exit code 1. Follows the app's driver choice (`selectDbDriver`):
- * - Neon: WebSocket pool over 443 — works where outbound 5432 is blocked
- *   (the app's neon-http driver would, but it can't run a transaction);
+ * - Neon: stateless SQL-over-HTTP. Each migration (plus its bookkeeping row)
+ *   runs as one batch transaction in a single HTTPS request — atomic, and
+ *   immune to the persistent-connection resets that break the WebSocket/TCP
+ *   drivers on some networks. Long migrations are the one case where the
+ *   single-request batch does not fit, but schema DDL is small;
  * - everything else: node-postgres over TCP, on the direct port.
- * Both migrators apply pending migrations in a single transaction.
  *
  * Plain console output and `process.env` on purpose: this is a CLI for
  * humans, and `@acme/config` is consumed from `dist/`, which would force a
@@ -35,7 +36,7 @@ import * as schema from "../schema";
  * unhandled `error` event (on the pool or a checked-out client) and dumps a
  * stack trace over the readable message.
  */
-function silenceConnectionErrors(pool: Pool | NeonPool) {
+function silenceConnectionErrors(pool: Pool) {
   const ignore = () => {};
   pool.on("error", ignore);
   pool.on("connect", (client: { on(event: "error", fn: () => void): void }) =>
@@ -43,23 +44,56 @@ function silenceConnectionErrors(pool: Pool | NeonPool) {
   );
 }
 
+type NeonSql = NeonQueryFunction<false, false>;
+
+/**
+ * Applies pending migrations over Neon's SQL-over-HTTP API. Mirrors the
+ * drizzle migrator's bookkeeping, but each migration is one `transaction()`
+ * call: all statements and the bookkeeping insert travel in a single HTTPS
+ * request, executed atomically server-side.
+ */
+async function migrateNeonHttp(sql: NeonSql) {
+  await sql`CREATE SCHEMA IF NOT EXISTS "drizzle"`;
+  await sql`
+    CREATE TABLE IF NOT EXISTS "drizzle"."__drizzle_migrations" (
+      id SERIAL PRIMARY KEY,
+      hash text NOT NULL,
+      created_at bigint
+    )
+  `;
+
+  const rows = (await sql`
+    select created_at from "drizzle"."__drizzle_migrations"
+    order by created_at desc limit 1
+  `) as { created_at: string }[];
+  const [last] = rows;
+
+  for (const migration of readMigrationFiles({ migrationsFolder })) {
+    if (last && Number(last.created_at) >= migration.folderMillis) continue;
+    await sql.transaction([
+      ...migration.sql.map((statement) => sql.query(statement)),
+      sql.query(
+        `insert into "drizzle"."__drizzle_migrations" ("hash", "created_at")
+         values ($1, $2)`,
+        [migration.hash, migration.folderMillis],
+      ),
+    ]);
+  }
+}
+
 function connect(url: string) {
-  // pg / Neon wait forever by default; fail fast with a readable error.
+  // pg waits forever by default; fail fast with a readable error.
   const connectionTimeoutMillis = 15_000;
   const options = { schema, casing: "snake_case" } as const;
 
   if (selectDbDriver(url) === "neon-http") {
-    neonConfig.webSocketConstructor = ws;
-    const pool = new NeonPool({
-      connectionString: url,
-      connectionTimeoutMillis,
-    });
-    silenceConnectionErrors(pool);
-    const db = drizzleNeon({ client: pool, ...options });
+    const sql = neon(url);
+    const db = drizzleNeonHttp(sql, options);
     return {
       db: db as Database,
-      migrate: () => migrateNeon(db, { migrationsFolder }),
-      close: () => pool.end(),
+      migrate: () => migrateNeonHttp(sql),
+      // Stateless HTTPS: no connection to close.
+      close: async () => {},
     };
   }
 
