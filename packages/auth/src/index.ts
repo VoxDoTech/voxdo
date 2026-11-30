@@ -35,6 +35,18 @@ export function initAuth<
       provider: "pg",
     }),
     baseURL: options.baseUrl,
+    /**
+     * The Capacitor app calls /api/auth/* cross-origin from its WebView
+     * origin (`https://localhost` on Android, `capacitor://localhost` on
+     * iOS) with bearer tokens. Without these, Better Auth rejects the
+     * requests as untrusted once deployed. Session cookies stay on the
+     * baseURL origin, so this doesn't widen browser access.
+     */
+    trustedOrigins: [
+      "http://localhost",
+      "https://localhost",
+      "capacitor://localhost",
+    ],
     secret: options.secret,
     /**
      * OTP, password-reset and verification emails go through Better Auth's

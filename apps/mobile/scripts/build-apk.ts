@@ -4,11 +4,7 @@ import { join } from "node:path";
 const root = join(import.meta.dir, "..");
 const isWindows = process.platform === "win32";
 
-async function run(
-  cmd: string[],
-  cwd = root,
-  env?: Record<string, string>,
-) {
+async function run(cmd: string[], cwd = root, env?: Record<string, string>) {
   console.log(`\n> ${cmd.join(" ")}`);
   const proc = Bun.spawn(cmd, {
     cwd,
@@ -43,10 +39,36 @@ function findJdk(): string | undefined {
   return undefined;
 }
 
+function findAndroidSdk(): string | undefined {
+  if (process.env.ANDROID_HOME) return undefined; // already set, nothing to do
+  const home = process.env.USERPROFILE ?? process.env.HOME ?? "";
+  const candidates = isWindows
+    ? [
+        join(
+          process.env.LOCALAPPDATA ?? join(home, "AppData", "Local"),
+          "Android",
+          "Sdk",
+        ),
+      ]
+    : [join(home, "Android", "Sdk"), join(home, "Library", "Android", "sdk")];
+  for (const dir of candidates) {
+    if (existsSync(join(dir, "platforms"))) return dir;
+  }
+  return undefined;
+}
+
 const androidDir = join(root, "android");
 const jdk = findJdk();
-const gradleEnv = jdk ? { JAVA_HOME: jdk } : undefined;
-if (jdk) console.log(`Using JAVA_HOME: ${jdk}`);
+const sdk = findAndroidSdk();
+const gradleEnv: Record<string, string> = {};
+if (jdk) {
+  gradleEnv.JAVA_HOME = jdk;
+  console.log(`Using JAVA_HOME: ${jdk}`);
+}
+if (sdk) {
+  gradleEnv.ANDROID_HOME = sdk;
+  console.log(`Using ANDROID_HOME: ${sdk}`);
+}
 if (isWindows) {
   await run(
     ["cmd", "/c", "gradlew.bat", "assembleRelease"],
