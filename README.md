@@ -411,5 +411,5 @@ MIT
 ## Acknowledgments
 
 This starter is inspired by [bun-turbo-starter](https://github.com/bunworks/bun-turbo-starter) and optimized for the Bun ecosystem.
-#   v o x d o  
- 
+#   v o x d o 
+  

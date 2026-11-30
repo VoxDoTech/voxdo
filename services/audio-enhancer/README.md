@@ -1,4 +1,5 @@
 ---
+
 title: Audio Enhancer v2.0
 emoji: 🎵
 colorFrom: blue
@@ -100,6 +101,7 @@ API доступен на <http://localhost:7860>
 #### Телефония 🆕
 
 ##### POST /telephony/enhance
+
 Улучшение телефонного аудио с поддержкой кодеков.
 
 ```bash
@@ -111,6 +113,7 @@ curl -X POST "http://localhost:7860/telephony/enhance" \
 ```
 
 ##### POST /telephony/convert
+
 Конвертация телефонного формата в WAV.
 
 ```bash
@@ -121,6 +124,7 @@ curl -X POST "http://localhost:7860/telephony/convert" \
 ```
 
 ##### POST /telephony/split
+
 Разделение дуплексного аудио на caller/callee.
 
 ```bash
