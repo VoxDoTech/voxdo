@@ -145,7 +145,10 @@ and run `tsc` by hand, build them first.
   (`template` + `props`, see `packages/emails/templates.ts`). Env vars the
   tasks need at runtime (POSTGRES_URL, AWS_S3_*, …) come from the
   Trigger.dev dashboard for deployed runs; locally the dev server inherits
-  the root `.env` (the `dev` script preloads it).
+  the root `.env` (the `dev` script preloads it). CI deploys to prod
+  automatically on push to main when jobs-related paths change
+  (`.github/workflows/deploy-trigger.yml`, needs the TRIGGER_ACCESS_TOKEN
+  secret and TRIGGER_PROJECT_REF variable).
 - `@acme/api` stays free of the concrete `Auth` type: callers resolve the
   session via `auth.api.getSession` and pass it into `createORPCContext`.
 - **Testing procedures**: `call(procedure, input, { context })` from

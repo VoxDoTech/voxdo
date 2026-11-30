@@ -1,0 +1,46 @@
+name: Deploy to Trigger.dev (prod)
+
+# Deploys the background tasks in packages/jobs to Trigger.dev cloud.
+# Runtime env vars for the tasks (POSTGRES_URL, AWS_S3_*, …) live in the
+# Trigger.dev dashboard — they are not part of the deployment.
+#
+# Required GitHub configuration:
+# - secret TRIGGER_ACCESS_TOKEN: a prod API key from cloud.trigger.dev →
+#   your project → Environment → API keys (ideally scoped "Deploy only")
+# - variable TRIGGER_PROJECT_REF: the project ref (`proj_…`)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "packages/jobs/**"
+      - "packages/config/**"
+      - "packages/db/**"
+      - "packages/emails/**"
+      - "packages/storage/**"
+      - "bun.lock"
+      - ".github/workflows/deploy-trigger.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: trigger-deploy-prod
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup
+        uses: ./tooling/github/setup
+
+      # Uses the pinned CLI from devDependencies — `npx trigger.dev@latest`
+      # fails the deploy on version mismatch with @trigger.dev/sdk.
+      # TRIGGER_PROJECT_REF is read by packages/jobs/trigger.config.ts.
+      - name: Deploy Trigger.dev
+        working-directory: packages/jobs
+        env:
+          TRIGGER_ACCESS_TOKEN: ${{ secrets.TRIGGER_ACCESS_TOKEN }}
+          TRIGGER_PROJECT_REF: ${{ vars.TRIGGER_PROJECT_REF }}
+        run: bun x trigger deploy --env prod --skip-update-check
