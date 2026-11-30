@@ -1,8 +1,49 @@
-import { copyFileSync, existsSync, mkdirSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 
 const root = join(import.meta.dir, "..");
 const isWindows = process.platform === "win32";
+
+// Bump the patch version on every build so each APK is distinguishable.
+// package.json is the single source of truth: the web build embeds it via
+// vite `define` and the Android versionName/versionCode are derived here.
+function bumpVersion(): { version: string; code: number } {
+  const pkgPath = join(root, "package.json");
+  const pkg = JSON.parse(readFileSync(pkgPath, "utf8")) as {
+    version: string;
+  };
+  const parts = pkg.version.split(".").map((part) => Number(part) || 0);
+  while (parts.length < 3) parts.push(0);
+  parts[2] = (parts[2] ?? 0) + 1;
+  const version = parts.slice(0, 3).join(".");
+  pkg.version = version;
+  writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`);
+  const [major = 0, minor = 0, patch = 0] = parts;
+  const code = major * 100000 + minor * 1000 + patch;
+  console.log(`Version bumped: ${version} (versionCode ${code})`);
+  return { version, code };
+}
+
+function applyAndroidVersion(version: string, code: number) {
+  const gradlePath = join(root, "android", "app", "build.gradle");
+  if (!existsSync(gradlePath)) return;
+  let gradle = readFileSync(gradlePath, "utf8");
+  gradle = gradle.replace(/versionCode \d+/, `versionCode ${code}`);
+  gradle = gradle.replace(/versionName "[^"]*"/, `versionName "${version}"`);
+  writeFileSync(gradlePath, gradle);
+}
+
+const skipBump = process.argv.includes("--no-bump");
+if (!skipBump) {
+  const { version, code } = bumpVersion();
+  applyAndroidVersion(version, code);
+}
 
 async function run(cmd: string[], cwd = root, env?: Record<string, string>) {
   console.log(`\n> ${cmd.join(" ")}`);
@@ -90,6 +131,10 @@ if (!existsSync(src)) {
 }
 const outDir = join(root, "apk");
 mkdirSync(outDir, { recursive: true });
-const dest = join(outDir, "voxdo-release.apk");
+const current = JSON.parse(
+  readFileSync(join(root, "package.json"), "utf8"),
+) as { version: string };
+const dest = join(outDir, `voxdo-${current.version}.apk`);
 copyFileSync(src, dest);
+copyFileSync(src, join(outDir, "voxdo-release.apk"));
 console.log(`\nAPK ready: ${dest}`);

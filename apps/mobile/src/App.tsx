@@ -27,7 +27,7 @@ export function App() {
 function Root() {
   const [user, setUser] = useState<SessionUser | null | undefined>(undefined);
   const [sessionError, setSessionError] = useState(false);
-  const [tab, setTab] = useState<Tab>("notes");
+  const [tab, setTab] = useState<Tab>("record");
   const [detail, setDetail] = useState<Note | null>(null);
   const [notesVersion, setNotesVersion] = useState(0);
   const [themeMode, setThemeMode] = useState<ThemeMode>(readTheme);
@@ -61,7 +61,7 @@ function Root() {
     const id = user?.id ?? null;
     if (lastUserId.current !== undefined && id !== lastUserId.current) {
       setDetail(null);
-      setTab("notes");
+      setTab("record");
     }
     lastUserId.current = id;
   }, [user]);

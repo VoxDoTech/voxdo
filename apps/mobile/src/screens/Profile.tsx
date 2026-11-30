@@ -242,7 +242,9 @@ export function ProfileScreen({
           {signingOut ? "Выходим…" : "Выйти из аккаунта"}
         </button>
 
-        <p className="app-version">VoxDo · голосовые заметки · 0.1.0</p>
+        <p className="app-version">
+          VoxDo · голосовые заметки · v{__APP_VERSION__}
+        </p>
       </div>
     </div>
   );
