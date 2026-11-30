@@ -32,6 +32,8 @@ export const createVoice = protectedProcedure
       durationSec: z.number().min(0).max(86_400).optional(),
       title: z.string().max(256).optional(),
       folderId: z.uuid().optional(),
+      /** Idempotency key for background upload queues and retries. */
+      clientUploadId: z.uuid().optional(),
     }),
   )
   .handler(async ({ context, input, errors }) => {
@@ -43,6 +45,16 @@ export const createVoice = protectedProcedure
         ),
       });
       if (!folder) throw errors.BAD_REQUEST();
+    }
+
+    if (input.clientUploadId) {
+      const existing = await context.db.query.Note.findFirst({
+        where: and(
+          eq(Note.userId, context.session.user.id),
+          eq(Note.clientUploadId, input.clientUploadId),
+        ),
+      });
+      if (existing) return existing;
     }
 
     const audio = Buffer.from(input.audioBase64, "base64");
@@ -77,6 +89,7 @@ export const createVoice = protectedProcedure
         audioKey,
         audioMimeType: input.mimeType,
         audioDurationSec: input.durationSec ?? null,
+        clientUploadId: input.clientUploadId ?? null,
       })
       .returning()
       .catch(async (error) => {

@@ -1273,6 +1273,158 @@ textarea {
   text-align: center;
 }
 
+.upload-queue {
+  overflow: hidden;
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.upload-queue-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.upload-queue-head span:last-child {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 550;
+}
+
+.upload-queue-list {
+  max-height: 176px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.upload-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 7px;
+  border-radius: 13px;
+}
+
+.upload-row + .upload-row {
+  margin-top: 2px;
+}
+
+.upload-row.uploading {
+  background: rgba(55, 201, 255, 0.06);
+}
+
+.upload-row.error {
+  background: rgba(255, 100, 121, 0.07);
+}
+
+.upload-row.done {
+  color: var(--text-soft);
+}
+
+.upload-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 11px;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.upload-row.uploading .upload-icon {
+  color: var(--cyan-text);
+}
+
+.upload-row.done .upload-icon {
+  color: var(--mint-text);
+}
+
+.upload-row.error .upload-icon {
+  color: var(--danger-text);
+}
+
+.upload-icon .mini-spinner {
+  width: 15px;
+  height: 15px;
+  border-width: 2px;
+}
+
+.upload-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 1px;
+}
+
+.upload-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.upload-top time {
+  flex: none;
+  color: var(--muted);
+  font-size: 0.66rem;
+  font-weight: 500;
+}
+
+.upload-state {
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.upload-row.error .upload-state {
+  color: var(--danger-text);
+}
+
+.upload-error {
+  overflow: hidden;
+  color: var(--danger-text);
+  font-size: 0.65rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.upload-actions {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 4px;
+}
+
+.upload-action {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.upload-action:active {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
 /* ------------------------------------------------------------------ *
  * Note detail
  * ------------------------------------------------------------------ */
@@ -2268,6 +2420,64 @@ html[data-theme="light"] .toast {
 .toast-info .toast-icon {
   background: rgba(123, 108, 255, 0.14);
   color: var(--accent-soft);
+}
+
+
+.update-banner {
+  position: fixed;
+  bottom: calc(96px + var(--safe-bottom));
+  left: 50%;
+  z-index: 101;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: calc(100% - 36px);
+  max-width: 460px;
+  padding: 10px 12px 10px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: rgba(18, 20, 30, 0.94);
+  box-shadow: var(--shadow-lg);
+  color: var(--text);
+  font-size: 0.82rem;
+  transform: translateX(-50%);
+  animation: toastIn 0.25s ease;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+html[data-theme='light'] .update-banner {
+  background: rgba(255, 255, 255, 0.97);
+}
+
+.update-banner-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.update-banner-apply {
+  flex: none;
+  padding: 7px 14px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent, #7b6cff);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.update-banner-dismiss {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
 }
 
 .spinner-ring {

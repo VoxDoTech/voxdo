@@ -15,6 +15,13 @@
       "when": 1794424382041,
       "tag": "0001_brave_the_hood",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796073868211,
+      "tag": "0002_client_upload_id",
+      "breakpoints": true
     }
   ]
 }

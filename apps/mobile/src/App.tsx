@@ -2,10 +2,15 @@ import type { RouterOutputs } from "@acme/api";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Icon } from "./components/Icon";
-import { ToastProvider } from "./components/Toast";
+import { ToastProvider, useToast } from "./components/Toast";
 import { API_URL, fetchSession, type SessionUser } from "./lib/api";
 import { initials } from "./lib/format";
 import { applyTheme, readTheme, storeTheme, type ThemeMode } from "./lib/theme";
+import { applyUpdate, checkForUpdate, markAppReady } from "./lib/updater";
+import {
+  setVoiceUploadUser,
+  subscribeVoiceUploadNotes,
+} from "./lib/upload-queue";
 import { LoginScreen } from "./screens/Login";
 import { NoteDetailScreen } from "./screens/NoteDetail";
 import { NotesScreen } from "./screens/Notes";
@@ -25,13 +30,25 @@ export function App() {
 }
 
 function Root() {
+  const toast = useToast();
   const [user, setUser] = useState<SessionUser | null | undefined>(undefined);
   const [sessionError, setSessionError] = useState(false);
   const [tab, setTab] = useState<Tab>("record");
   const [detail, setDetail] = useState<Note | null>(null);
   const [notesVersion, setNotesVersion] = useState(0);
   const [themeMode, setThemeMode] = useState<ThemeMode>(readTheme);
+  const [updateReady, setUpdateReady] = useState<string | null>(null);
+  const [updateDismissed, setUpdateDismissed] = useState(false);
   const lastUserId = useRef<string | null | undefined>(undefined);
+
+  // OTA updates: confirm the app booted fine (rollback protection), then
+  // fetch and stage a newer web bundle in the background if one exists.
+  useEffect(() => {
+    void markAppReady();
+    void checkForUpdate().then((version) => {
+      if (version) setUpdateReady(version);
+    });
+  }, []);
 
   const refreshSession = useCallback(async () => {
     try {
@@ -65,6 +82,19 @@ function Root() {
     }
     lastUserId.current = id;
   }, [user]);
+
+  useEffect(() => {
+    setVoiceUploadUser(user?.id ?? null);
+  }, [user]);
+
+  useEffect(
+    () =>
+      subscribeVoiceUploadNotes(() => {
+        setNotesVersion((value) => value + 1);
+        toast.show("Запись загружена — расшифровываем", "success");
+      }),
+    [toast],
+  );
 
   if (user === undefined) {
     return sessionError ? (
@@ -152,15 +182,7 @@ function Root() {
             onRecord={() => setTab("record")}
           />
         )}
-        {tab === "record" && (
-          <RecordScreen
-            onSaved={(note) => {
-              setNotesVersion((value) => value + 1);
-              setDetail(note);
-              setTab("notes");
-            }}
-          />
-        )}
+        {tab === "record" && <RecordScreen userId={user.id} />}
         {tab === "profile" && (
           <ProfileScreen
             user={user}
@@ -205,6 +227,29 @@ function Root() {
           <span>Профиль</span>
         </button>
       </nav>
+
+      {updateReady && !updateDismissed && (
+        <div className="update-banner" role="status">
+          <span className="update-banner-text">
+            Готово обновление {updateReady}
+          </span>
+          <button
+            type="button"
+            className="update-banner-apply"
+            onClick={() => void applyUpdate()}
+          >
+            Обновить
+          </button>
+          <button
+            type="button"
+            className="update-banner-dismiss"
+            aria-label="Скрыть"
+            onClick={() => setUpdateDismissed(true)}
+          >
+            <Icon name="close" size={16} />
+          </button>
+        </div>
+      )}
 
       {detail && (
         <NoteDetailScreen

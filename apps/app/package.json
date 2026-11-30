@@ -20,6 +20,7 @@
     "@acme/config": "workspace:*",
     "@acme/db": "workspace:*",
     "@acme/jobs": "workspace:*",
+    "@acme/storage": "workspace:*",
     "@acme/ui": "workspace:*",
     "@acme/validators": "workspace:*",
     "@hookform/resolvers": "^7.0.10",

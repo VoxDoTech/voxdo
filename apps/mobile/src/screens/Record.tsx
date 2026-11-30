@@ -6,42 +6,35 @@ import {
   useState,
 } from "react";
 
-import type { Folder, Note } from "../App";
+import type { Folder } from "../App";
 import { Icon } from "../components/Icon";
 import { LiveWave } from "../components/LiveWave";
 import { useToast } from "../components/Toast";
+import { UploadQueuePanel } from "../components/UploadQueuePanel";
 import { api } from "../lib/api";
 import { formatClock } from "../lib/format";
-import { type RecordedAudio, VoiceRecorder } from "../lib/recorder";
+import { VoiceRecorder } from "../lib/recorder";
+import { enqueueVoiceUpload } from "../lib/upload-queue";
 
 const MAX_SECONDS = 120;
 const MAX_MS = MAX_SECONDS * 1000;
 
-type Phase =
-  | "idle"
-  | "starting"
-  | "recording"
-  | "paused"
-  | "uploading"
-  | "done"
-  | "error";
+type Phase = "idle" | "starting" | "recording" | "paused" | "error";
 
 interface Props {
-  onSaved: (note: Note) => void;
+  userId: string;
 }
 
-export function RecordScreen({ onSaved }: Props) {
+export function RecordScreen({ userId }: Props) {
   const toast = useToast();
   const recorderRef = useRef<VoiceRecorder | null>(null);
   const mountedRef = useRef(true);
-  const uploadingRef = useRef(false);
+  const stoppingRef = useRef(false);
   const autoStoppedRef = useRef(false);
   const stopRef = useRef<() => void>(() => undefined);
   const [phase, setPhase] = useState<Phase>("idle");
   const [elapsed, setElapsed] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  const [pendingAudio, setPendingAudio] = useState<RecordedAudio | null>(null);
-  const [lastNote, setLastNote] = useState<Note | null>(null);
   const [folders, setFolders] = useState<Folder[]>([]);
   const [folderId, setFolderId] = useState<string | null>(null);
 
@@ -61,60 +54,35 @@ export function RecordScreen({ onSaved }: Props) {
     };
   }, []);
 
-  const upload = useCallback(
-    async (audio: RecordedAudio) => {
-      setPhase("uploading");
-      setError(null);
-      try {
-        const note = await api.note.createVoice({
-          audioBase64: audio.base64,
-          mimeType: audio.mimeType,
-          durationSec: audio.durationSec,
-          folderId: folderId ?? undefined,
-        });
-        setPendingAudio(null);
-        setLastNote(note);
-        setPhase("done");
-        navigator.vibrate?.([18, 40, 18]);
-        toast.show("Запись сохранена — расшифровываем", "success");
-      } catch (cause) {
-        setPendingAudio(audio);
-        setError(
-          cause instanceof Error
-            ? cause.message
-            : "Не удалось сохранить запись",
-        );
-        setPhase("error");
-      }
-    },
-    [folderId, toast],
-  );
-
   const stopAndSave = useCallback(async () => {
     const recorder = recorderRef.current;
-    if (!recorder || uploadingRef.current) return;
-    uploadingRef.current = true;
+    if (!recorder || stoppingRef.current) return;
+    stoppingRef.current = true;
     try {
       const audio = await recorder.stop();
       recorderRef.current = null;
-      await upload(audio);
+      await enqueueVoiceUpload({ ownerId: userId, audio, folderId });
+      if (!mountedRef.current) return;
+      setElapsed(0);
+      setPhase("idle");
+      navigator.vibrate?.([18, 40, 18]);
+      toast.show("Запись в очереди — можно записывать следующую", "success");
     } catch (cause) {
       recorder.cancel();
       recorderRef.current = null;
+      if (!mountedRef.current) return;
       setError(
         cause instanceof Error ? cause.message : "Не удалось сохранить запись",
       );
       setPhase("error");
     } finally {
-      uploadingRef.current = false;
+      stoppingRef.current = false;
     }
-  }, [upload]);
+  }, [folderId, toast, userId]);
 
   const start = async () => {
     if (recorderRef.current) return;
     setError(null);
-    setLastNote(null);
-    setPendingAudio(null);
     setElapsed(0);
     setPhase("starting");
     autoStoppedRef.current = false;
@@ -157,17 +125,7 @@ export function RecordScreen({ onSaved }: Props) {
   const cancel = () => {
     recorderRef.current?.cancel();
     recorderRef.current = null;
-    setPendingAudio(null);
     setError(null);
-    setLastNote(null);
-    setElapsed(0);
-    setPhase("idle");
-  };
-
-  const clearFinished = () => {
-    setError(null);
-    setPendingAudio(null);
-    setLastNote(null);
     setElapsed(0);
     setPhase("idle");
   };
@@ -209,8 +167,6 @@ export function RecordScreen({ onSaved }: Props) {
     starting: "Включаем микрофон…",
     recording: "Слушаем вас. Нажмите квадрат, чтобы остановить",
     paused: "Пауза — можно продолжить в любой момент",
-    uploading: "Загружаем запись и отправляем на расшифровку…",
-    done: "Готово! Заметка уже в списке",
     error: error ?? "Что-то пошло не так",
   };
 
@@ -242,7 +198,7 @@ export function RecordScreen({ onSaved }: Props) {
             <button
               type="button"
               className={folderId === null ? "chip active" : "chip"}
-              disabled={isLive || phase === "uploading"}
+              disabled={isLive}
               onClick={() => setFolderId(null)}
             >
               <Icon name="file" size={14} />
@@ -253,7 +209,7 @@ export function RecordScreen({ onSaved }: Props) {
                 type="button"
                 key={folder.id}
                 className={folderId === folder.id ? "chip active" : "chip"}
-                disabled={isLive || phase === "uploading"}
+                disabled={isLive}
                 onClick={() => setFolderId(folder.id)}
               >
                 <Icon name="folder" size={14} />
@@ -278,21 +234,15 @@ export function RecordScreen({ onSaved }: Props) {
             <span className="mic-progress" />
             <button
               type="button"
-              className={`mic-btn${isLive ? " live" : ""}${phase === "uploading" ? " busy" : ""}${phase === "done" ? " done" : ""}`}
+              className={`mic-btn${isLive ? " live" : ""}`}
               onClick={handleMain}
-              disabled={
-                phase === "starting" ||
-                phase === "uploading" ||
-                (phase === "error" && Boolean(pendingAudio))
-              }
+              disabled={phase === "starting"}
               aria-label={
                 isLive ? "Остановить запись" : "Начать запись голосовой заметки"
               }
             >
-              {phase === "starting" || phase === "uploading" ? (
+              {phase === "starting" ? (
                 <span className="spinner-ring light" />
-              ) : phase === "done" ? (
-                <Icon name="check" size={44} strokeWidth={2.4} />
               ) : isLive ? (
                 <Icon name="stop" size={40} strokeWidth={1.6} />
               ) : (
@@ -339,51 +289,12 @@ export function RecordScreen({ onSaved }: Props) {
               </button>
             </>
           )}
-
-          {phase === "done" && lastNote && (
-            <>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => onSaved(lastNote)}
-              >
-                Открыть заметку
-                <Icon name="arrowRight" size={17} />
-              </button>
-              <button
-                type="button"
-                className="btn btn-ghost"
-                onClick={clearFinished}
-              >
-                Ещё запись
-              </button>
-            </>
-          )}
-
-          {phase === "error" && pendingAudio && (
-            <>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => void upload(pendingAudio)}
-              >
-                Повторить отправку
-              </button>
-              <button
-                type="button"
-                className="btn btn-ghost"
-                onClick={clearFinished}
-              >
-                Удалить запись
-              </button>
-            </>
-          )}
         </div>
 
+        <UploadQueuePanel userId={userId} />
+
         <p className="record-footnote">
-          {folderId
-            ? "Запись попадёт в выбранную папку"
-            : "Можно выбрать папку перед началом записи"}
+          Записи отправляются в фоне — можно сразу надиктовать следующую
         </p>
       </div>
     </div>

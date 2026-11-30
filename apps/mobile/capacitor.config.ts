@@ -19,6 +19,14 @@ const config: CapacitorConfig = {
   android: {
     allowMixedContent: cleartext,
   },
+  plugins: {
+    LiveUpdate: {
+      // Rollback protection: if a freshly applied OTA bundle doesn't call
+      // `ready()` within 10s of app start, revert to the bundled version.
+      readyTimeout: 10000,
+      autoDeleteBundles: true,
+    },
+  },
 };
 
 export default config;
