@@ -28,12 +28,12 @@
     "@acme/db": "workspace:*",
     "@acme/emails": "workspace:*",
     "@acme/storage": "workspace:*",
-    "@hatchet-dev/typescript-sdk": "1.46.2",
+    "@hatchet-dev/typescript-sdk": "1.49.1",
     "drizzle-orm": "0.45.4"
   },
   "devDependencies": {
     "@acme/tsconfig": "workspace:*",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "typescript": "7.0.2"
   }
 }
