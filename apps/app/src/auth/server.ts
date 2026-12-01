@@ -4,9 +4,9 @@ import { initAuth } from "@voxdo/auth";
 import { env, logger } from "@voxdo/config";
 import { dispatchEmail } from "@voxdo/jobs";
 import { nextCookies } from "better-auth/next-js";
+import { cacheLife } from "next/cache";
 import { headers } from "next/headers";
 import { after } from "next/server";
-import { cache } from "react";
 
 const vercelUrl =
   env.VERCEL_ENV === "production" && env.VERCEL_PROJECT_PRODUCTION_URL
@@ -85,6 +85,9 @@ export const auth = initAuth({
   },
 });
 
-export const getSession = cache(async () =>
-  auth.api.getSession({ headers: await headers() }),
-);
+export async function getSession() {
+  "use cache: private";
+  cacheLife("minutes");
+
+  return auth.api.getSession({ headers: await headers() });
+}

@@ -113,3 +113,29 @@ jobs:
           name: playwright-report
           path: apps/app/playwright-report
           retention-days: 7
+
+  migrate-production:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [check, e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup
+        uses: ./tooling/github/setup
+
+      - name: Copy env
+        shell: bash
+        run: cp .env.example .env
+
+      - name: Apply migrations
+        shell: bash
+        env:
+          POSTGRES_URL: ${{ secrets.POSTGRES_URL }}
+        run: |
+          if [ -z "$POSTGRES_URL" ]; then
+            echo "::error::Set the POSTGRES_URL repository secret for production migrations."
+            exit 1
+          fi
+          bun db:migrate

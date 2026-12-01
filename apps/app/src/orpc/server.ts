@@ -6,13 +6,13 @@ import { appRouter, createORPCContext } from "@voxdo/api";
 import { headers } from "next/headers";
 import { after } from "next/server";
 import { cache } from "react";
-import { auth } from "~/auth/server";
+import { getSession } from "~/auth/server";
 
 const createServerContext = cache(async () => {
   const heads = new Headers(await headers());
   heads.set("x-orpc-source", "rsc");
 
-  const session = await auth.api.getSession({ headers: heads });
+  const session = await getSession();
 
   return createORPCContext({
     headers: heads,
