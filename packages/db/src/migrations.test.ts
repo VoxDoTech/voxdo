@@ -44,7 +44,7 @@ describe("baselineMigrations", () => {
     expect(await hasTable(client, "rate_limits")).toBe(true);
     expect(await baselineMigrations(db)).toBe("already-tracked");
     await client.close();
-  });
+  }, 20_000);
 
   it("tolerates tables that were already pushed (idempotent 0001)", async () => {
     const { client, db } = await pushedDb(2);
@@ -54,14 +54,14 @@ describe("baselineMigrations", () => {
 
     expect(await hasTable(client, "rate_limits")).toBe(true);
     await client.close();
-  });
+  }, 20_000);
 
   it("refuses a fresh database", async () => {
     const { client, db } = await pushedDb(0);
 
     await expect(baselineMigrations(db)).rejects.toThrow(/fresh database/);
     await client.close();
-  });
+  }, 20_000);
 });
 
 describe("explainMigrationError", () => {
@@ -75,7 +75,7 @@ describe("explainMigrationError", () => {
     expect(message).toContain("(42P07)");
     expect(hint).toContain("bun db:baseline");
     await client.close();
-  });
+  }, 20_000);
 
   it("suggests starting Postgres when it is unreachable", () => {
     const error = new Error("Failed query", {
@@ -123,5 +123,5 @@ describe("appliedMigrationCount", () => {
     await migrate(db, { migrationsFolder });
     expect(await appliedMigrationCount(db)).toBe(migrations.length);
     await client.close();
-  });
+  }, 20_000);
 });

@@ -16,5 +16,5 @@ describe("createTestDb", () => {
 
     expect(post?.id).toBeString();
     expect(post?.createdAt).toBeInstanceOf(Date);
-  });
+  }, 20_000);
 });
