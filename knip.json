@@ -6,7 +6,8 @@
   },
   "workspaces": {
     ".": {
-      "entry": [".claude/hooks/*.ts", "scripts/*.mjs"]
+      "entry": [".claude/hooks/*.ts", "scripts/*.mjs"],
+      "ignoreBinaries": ["generate"]
     },
     "apps/app": {
       "ignoreDependencies": ["@voxdo/db", "@tailwindcss/postcss"]

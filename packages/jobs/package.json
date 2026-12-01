@@ -29,8 +29,7 @@
     "@voxdo/db": "workspace:*",
     "@voxdo/emails": "workspace:*",
     "@voxdo/storage": "workspace:*",
-    "drizzle-orm": "0.45.4",
-    "import-in-the-middle": "3.6.0"
+    "drizzle-orm": "0.45.4"
   },
   "devDependencies": {
     "@types/node": "26.6.11",
