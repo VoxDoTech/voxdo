@@ -22,21 +22,53 @@ interface GigaAmSegment {
   text?: string;
 }
 
-interface GigaAmResponse {
-  success?: boolean;
-  segments?: GigaAmSegment[];
+interface GigaAmErrorBody {
   detail?: string;
-  error?: string;
+  error?: string | { message?: string };
+  message?: string;
 }
 
-/** Upper bound for a single GigaAM request — long memos on CPU are slow. */
+interface GigaAmResponse extends GigaAmErrorBody {
+  success?: boolean;
+  segments?: GigaAmSegment[];
+}
+
+interface GigaAmStartResponse extends GigaAmErrorBody {
+  task_id?: string;
+}
+
+interface GigaAmTaskResponse extends GigaAmErrorBody {
+  status?: string;
+  result?: GigaAmResponse;
+}
+
+/** Upper bound for one transcription — long memos on CPU are slow. */
 const GIGA_AM_TIMEOUT_MS = 10 * 60 * 1000;
+const GIGA_AM_POLL_INTERVAL_MS = 2_000;
+const GIGA_AM_POLL_REQUEST_TIMEOUT_MS = 10_000;
+
+function errorMessage(value: unknown): string | undefined {
+  if (typeof value === "string") return value;
+  if (value && typeof value === "object" && "message" in value) {
+    const message = (value as { message?: unknown }).message;
+    if (typeof message === "string") return message;
+  }
+  return undefined;
+}
+
+function gigaAmError(body: GigaAmErrorBody | null, fallback: string): string {
+  return body?.detail ?? errorMessage(body?.error) ?? body?.message ?? fallback;
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 /**
  * Downloads the recording from S3, sends it to the GigaAM
- * `/api/transcribe-sync` endpoint and writes the transcript back to the
- * note. Shared by the Trigger.dev task and the inline fallback — safe to call
- * from `@voxdo/jobs` without a Trigger.dev key.
+ * `/api/transcribe-async` endpoint, polls the task result and writes the
+ * transcript back to the note. Shared by the Trigger.dev task and the inline
+ * fallback — safe to call from `@voxdo/jobs` without a Trigger.dev key.
  */
 export async function transcribeNote(
   input: TranscribeNoteInput,
@@ -64,24 +96,87 @@ export async function transcribeNote(
     );
     form.append("filename", input.audioKey.split("/").pop() ?? "audio.webm");
 
-    const res = await fetch(
-      `${baseUrl.replace(/\/$/, "")}/api/transcribe-sync`,
-      {
-        method: "POST",
-        body: form,
-        signal: AbortSignal.timeout(GIGA_AM_TIMEOUT_MS),
-      },
-    );
-    const body = (await res.json().catch(() => null)) as GigaAmResponse | null;
+    const apiBase = baseUrl.replace(/\/$/, "");
+    const failWith = async (message: string): Promise<never> => {
+      await fail(input.noteId, message, finalAttempt);
+      throw new Error(`Transcription failed: ${message}`);
+    };
 
-    if (!res.ok || !body?.success) {
-      const message =
-        body?.detail ?? body?.error ?? `GigaAM responded ${res.status}`;
+    const res = await fetch(`${apiBase}/api/transcribe-async`, {
+      method: "POST",
+      body: form,
+      signal: AbortSignal.timeout(GIGA_AM_TIMEOUT_MS),
+    });
+    const body = (await res
+      .json()
+      .catch(() => null)) as GigaAmStartResponse | null;
+
+    if (!res.ok || !body?.task_id) {
+      const message = gigaAmError(body, `GigaAM responded ${res.status}`);
       await fail(input.noteId, message, finalAttempt);
       throw new Error(`Transcription failed: ${message}`);
     }
 
-    const transcript = (body.segments ?? [])
+    const taskId = body.task_id;
+    const deadline = Date.now() + GIGA_AM_TIMEOUT_MS;
+    let segments: GigaAmSegment[] = [];
+
+    for (;;) {
+      const remainingMs = deadline - Date.now();
+      if (remainingMs <= 0) {
+        throw new Error(
+          `GigaAM transcription timed out after ${GIGA_AM_TIMEOUT_MS}ms`,
+        );
+      }
+
+      let pollRes: Response;
+      try {
+        pollRes = await fetch(
+          `${apiBase}/api/tasks/${encodeURIComponent(taskId)}/result`,
+          { signal: AbortSignal.timeout(GIGA_AM_POLL_REQUEST_TIMEOUT_MS) },
+        );
+      } catch {
+        await sleep(Math.min(GIGA_AM_POLL_INTERVAL_MS, remainingMs));
+        continue;
+      }
+
+      const task = (await pollRes
+        .json()
+        .catch(() => null)) as GigaAmTaskResponse | null;
+
+      if (!pollRes.ok) {
+        await failWith(
+          gigaAmError(task, `GigaAM polling responded ${pollRes.status}`),
+        );
+      }
+
+      if (task?.status === "completed") {
+        const result = task.result;
+        if (!result?.success) {
+          await failWith(
+            gigaAmError(
+              result ?? task,
+              "GigaAM completed without a transcription result",
+            ),
+          );
+        } else {
+          segments = result.segments ?? [];
+          break;
+        }
+      } else if (task?.status === "failed") {
+        await failWith(gigaAmError(task, "GigaAM transcription failed"));
+      } else if (task?.status !== "pending" && task?.status !== "processing") {
+        await failWith(
+          `GigaAM returned an unexpected task status: ${task?.status ?? "missing"}`,
+        );
+      }
+
+      await sleep(
+        Math.min(GIGA_AM_POLL_INTERVAL_MS, Math.max(deadline - Date.now(), 1)),
+      );
+    }
+
+    const transcript = segments
       .map((s) => s.text?.trim())
       .filter(Boolean)
       .join(" ")

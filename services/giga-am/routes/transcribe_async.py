@@ -116,7 +116,8 @@ async def transcribe_async(
     Асинхронная транскрипция аудио файла.
     
     Возвращает task_id сразу и обрабатывает в фоне.
-    Результат будет отправлен через Inngest event или webhook.
+    Результат можно забрать через /api/tasks/{task_id}/result;
+    дополнительно он отправляется через Inngest event или webhook.
     
     Args:
         file: Аудио файл
@@ -132,14 +133,6 @@ async def transcribe_async(
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-    # Нужен хотя бы один способ доставки результата: Inngest или webhook
-    inngest_configured = bool(settings.inngest_event_key and settings.inngest_api_url)
-    if not inngest_configured and not callback_url:
-        raise HTTPException(
-            status_code=503,
-            detail="No result delivery configured. Set INNGEST_EVENT_KEY/INNGEST_API_URL or pass callback_url."
-        )
-    
     request_id = f"async-req-{uuid.uuid4().hex[:12]}"
 
     try:
