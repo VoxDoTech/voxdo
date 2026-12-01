@@ -14,9 +14,15 @@ interface Props {
   note: Note;
   onBack: () => void;
   onDeleted: () => void;
+  onOpenTasks: () => void;
 }
 
-export function NoteDetailScreen({ note, onBack, onDeleted }: Props) {
+export function NoteDetailScreen({
+  note,
+  onBack,
+  onDeleted,
+  onOpenTasks,
+}: Props) {
   const toast = useToast();
   const [title, setTitle] = useState(note.title ?? "");
   const [content, setContent] = useState(note.content);
@@ -31,6 +37,8 @@ export function NoteDetailScreen({ note, onBack, onDeleted }: Props) {
   const [pollError, setPollError] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [creatingTask, setCreatingTask] = useState(false);
+  const [taskCreated, setTaskCreated] = useState(false);
   const titleTouched = useRef(false);
   const savingRef = useRef(false);
   const pendingRef = useRef(false);
@@ -219,6 +227,37 @@ export function NoteDetailScreen({ note, onBack, onDeleted }: Props) {
     }
   };
 
+  const createTask = async () => {
+    if (taskCreated) {
+      onOpenTasks();
+      return;
+    }
+    if (creatingTask) return;
+    setCreatingTask(true);
+    try {
+      const firstLine = content.trim().split("\n")[0]?.trim() ?? "";
+      const taskTitle = (title.trim() || firstLine || "Дело из заметки").slice(
+        0,
+        256,
+      );
+      await api.task.create({
+        title: taskTitle,
+        details: content.trim().slice(0, 10_000),
+        noteId: note.id,
+        folderId: folderId ?? undefined,
+      });
+      setTaskCreated(true);
+      toast.show("Дело добавлено", "success");
+    } catch (cause) {
+      toast.show(
+        cause instanceof Error ? cause.message : "Не удалось создать дело",
+        "error",
+      );
+    } finally {
+      setCreatingTask(false);
+    }
+  };
+
   const words = wordCount(content);
   const folderName =
     folders.find((folder) => folder.id === folderId)?.name ?? null;
@@ -333,6 +372,24 @@ export function NoteDetailScreen({ note, onBack, onDeleted }: Props) {
         </div>
 
         {audioUrl && <AudioPlayer src={audioUrl} />}
+
+        <button
+          type="button"
+          className={
+            taskCreated
+              ? "btn btn-ghost btn-large note-task-button created"
+              : "btn btn-ghost btn-large note-task-button"
+          }
+          disabled={creatingTask || status === "processing"}
+          onClick={() => void createTask()}
+        >
+          <Icon name={taskCreated ? "check" : "calendar"} size={17} />
+          {taskCreated
+            ? "Дело добавлено — показать"
+            : creatingTask
+              ? "Создаём дело…"
+              : "Создать дело из заметки"}
+        </button>
 
         <div className="editor-card">
           <div className="editor-head">

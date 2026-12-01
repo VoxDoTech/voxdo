@@ -25,10 +25,12 @@ import { NoteDetailScreen } from "./screens/NoteDetail";
 import { NotesScreen } from "./screens/Notes";
 import { ProfileScreen } from "./screens/Profile";
 import { RecordScreen } from "./screens/Record";
+import { TasksScreen } from "./screens/Tasks";
 
-type Tab = "notes" | "record" | "profile";
+type Tab = "tasks" | "notes" | "record" | "profile";
 export type Note = RouterOutputs["note"]["list"][number];
 export type Folder = RouterOutputs["folder"]["list"][number];
+export type Task = RouterOutputs["task"]["list"][number];
 
 export function App() {
   return (
@@ -42,7 +44,7 @@ function Root() {
   const toast = useToast();
   const [user, setUser] = useState<SessionUser | null | undefined>(undefined);
   const [sessionError, setSessionError] = useState(false);
-  const [tab, setTab] = useState<Tab>("record");
+  const [tab, setTab] = useState<Tab>("tasks");
   const [detail, setDetail] = useState<Note | null>(null);
   const [notesVersion, setNotesVersion] = useState(0);
   const [themeMode, setThemeMode] = useState<ThemeMode>(readTheme);
@@ -92,7 +94,7 @@ function Root() {
     const id = user?.id ?? null;
     if (lastUserId.current !== undefined && id !== lastUserId.current) {
       setDetail(null);
-      setTab("record");
+      setTab("tasks");
     }
     lastUserId.current = id;
   }, [user]);
@@ -210,6 +212,13 @@ function Root() {
       )}
 
       <main className={`app-main${tab === "record" ? " immersive" : ""}`}>
+        {tab === "tasks" && (
+          <TasksScreen
+            reloadKey={notesVersion}
+            onOpenNote={openNote}
+            onRecord={() => setTab("record")}
+          />
+        )}
         {tab === "notes" && (
           <NotesScreen
             reloadKey={notesVersion}
@@ -229,6 +238,15 @@ function Root() {
       </main>
 
       <nav className="dock" aria-label="Основная навигация">
+        <button
+          type="button"
+          className={tab === "tasks" ? "dock-item active" : "dock-item"}
+          onClick={() => setTab("tasks")}
+          aria-current={tab === "tasks" ? "page" : undefined}
+        >
+          <Icon name="calendar" size={20} />
+          <span>Дела</span>
+        </button>
         <button
           type="button"
           className={tab === "notes" ? "dock-item active" : "dock-item"}
@@ -295,6 +313,11 @@ function Root() {
         <NoteDetailScreen
           note={detail}
           onBack={closeDetail}
+          onOpenTasks={() => {
+            setDetail(null);
+            setTab("tasks");
+            setNotesVersion((value) => value + 1);
+          }}
           onDeleted={() => {
             setDetail(null);
             setTab("notes");

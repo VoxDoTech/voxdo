@@ -23,6 +23,7 @@ export type IconName =
   | "settings"
   | "logout"
   | "clock"
+  | "calendar"
   | "refresh"
   | "wave"
   | "sparkles"
@@ -160,6 +161,12 @@ const icons: Record<IconName, ReactNode> = {
     <>
       <circle cx="12" cy="12" r="9" />
       <path d="M12 7v5l3.2 2" />
+    </>
+  ),
+  calendar: (
+    <>
+      <rect x="3" y="4" width="18" height="18" rx="3" />
+      <path d="M16 2v4M8 2v4M3 10h18" />
     </>
   ),
   refresh: (

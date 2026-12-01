@@ -22,7 +22,7 @@ const fullFmt = new Intl.DateTimeFormat("ru-RU", {
   minute: "2-digit",
 });
 
-function formatTime(iso: string | Date): string {
+export function formatTime(iso: string | Date): string {
   return timeFmt.format(new Date(iso));
 }
 

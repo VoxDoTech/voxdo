@@ -17,12 +17,14 @@
  *   note.*          – voice/text notes (SecondBrain-style)     (protected)
  *   note.stats      – note counters for the mobile profile      (protected)
  *   folder.*        – note folders                             (protected)
+ *   task.*          – actionable tasks, optionally note-linked  (protected)
  */
 
 import { adminRouter } from "./admin";
 import { folderRouter } from "./folder";
 import { noteRouter } from "./note";
 import { postRouter } from "./post";
+import { taskRouter } from "./task";
 import { userRouter } from "./user";
 
 export const appRouter = {
@@ -31,6 +33,7 @@ export const appRouter = {
   admin: adminRouter,
   note: noteRouter,
   folder: folderRouter,
+  task: taskRouter,
 };
 
 export type AppRouter = typeof appRouter;
