@@ -3,18 +3,24 @@ import { drizzle } from "drizzle-orm/neon-http";
 
 import * as schema from "./schema";
 
-if (!process.env.POSTGRES_URL) {
-  throw new Error(
-    "POSTGRES_URL environment variable is not set. Please configure it in your environment.",
-  );
+function createDatabase() {
+  const connectionString = process.env.POSTGRES_URL;
+  if (!connectionString) {
+    throw new Error(
+      "POSTGRES_URL environment variable is not set. Please configure it in your environment.",
+    );
+  }
+
+  const sql = neon(connectionString);
+  return drizzle(sql, {
+    schema,
+    casing: "snake_case",
+  });
 }
 
-const sql = neon(process.env.POSTGRES_URL);
-const db = drizzle(sql, {
-  schema,
-  casing: "snake_case",
-});
+let database: ReturnType<typeof createDatabase> | undefined;
 
-export default db;
-
-export { db };
+export function getDb() {
+  database ??= createDatabase();
+  return database;
+}

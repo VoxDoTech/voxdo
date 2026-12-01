@@ -1,5 +1,5 @@
 import { logger } from "@voxdo/config";
-import { type Database, db } from "@voxdo/db";
+import { type Database, getDb } from "@voxdo/db";
 import type { BetterAuthOptions, BetterAuthPlugin } from "better-auth";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -33,7 +33,7 @@ export function initAuth<
   trustedOrigins?: string[];
 }) {
   const config = {
-    database: drizzleAdapter(options.database ?? db, {
+    database: drizzleAdapter(options.database ?? getDb(), {
       provider: "pg",
     }),
     baseURL: options.baseUrl,

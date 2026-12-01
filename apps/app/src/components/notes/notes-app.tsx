@@ -1,18 +1,5 @@
 "use client";
 
-import { paths } from "@voxdo/config";
-import {
-  Badge,
-  Button,
-  Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Textarea,
-  toast,
-} from "@voxdo/ui";
 import {
   IconCheck,
   IconFolder,
@@ -28,6 +15,19 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { paths } from "@voxdo/config";
+import {
+  Badge,
+  Button,
+  Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Textarea,
+  toast,
+} from "@voxdo/ui";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { formatNoteDate } from "~/lib/format";

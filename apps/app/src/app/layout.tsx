@@ -1,6 +1,6 @@
+import { Analytics } from "@vercel/analytics/next";
 import { APP_CONFIG } from "@voxdo/config";
 import { cn, ThemeProvider, ThemeToggle, Toaster } from "@voxdo/ui";
-import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { env } from "~/env";

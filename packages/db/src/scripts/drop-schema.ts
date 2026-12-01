@@ -1,9 +1,10 @@
 import { logger } from "@voxdo/config";
 import { sql } from "drizzle-orm";
-import { db } from "../client";
+import { getDb } from "../client";
 
 async function dropSchema() {
   try {
+    const db = getDb();
     logger.info("db.drop_schema.start");
 
     // Drop all tables in the public schema

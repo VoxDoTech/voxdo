@@ -1,6 +1,22 @@
 "use client";
 
 import {
+  IconShield,
+  IconTrash,
+  IconUser,
+  IconUsers,
+} from "@tabler/icons-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
   Badge,
   Button,
   Input,
@@ -13,8 +29,6 @@ import {
   TableRow,
   toast,
 } from "@voxdo/ui";
-import { IconShield, IconUser, IconUsers } from "@tabler/icons-react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useState } from "react";
 import { authClient } from "~/auth/client";
 import { formatNoteDate } from "~/lib/format";
@@ -91,6 +105,16 @@ export function AdminApp({ currentUserId }: { currentUserId: string }) {
     onSuccess: refresh,
     onError: (err) => toast.error(err.message),
   });
+
+  const deleteUser = useMutation({
+    ...orpc.admin.users.delete.mutationOptions(),
+    onSuccess: refresh,
+    onError: (err) =>
+      toast.error(err.message || "Не удалось удалить пользователя"),
+  });
+
+  const actionPending =
+    setRole.isPending || banUser.isPending || deleteUser.isPending;
 
   const stats = statsQuery.data;
 
@@ -218,7 +242,7 @@ export function AdminApp({ currentUserId }: { currentUserId: string }) {
                           <Button
                             size="sm"
                             variant="ghost"
-                            disabled={setRole.isPending || banUser.isPending}
+                            disabled={actionPending}
                             onClick={() =>
                               setRole.mutate({
                                 userId: u.id,
@@ -231,7 +255,7 @@ export function AdminApp({ currentUserId }: { currentUserId: string }) {
                           <Button
                             size="sm"
                             variant="ghost"
-                            disabled={setRole.isPending || banUser.isPending}
+                            disabled={actionPending}
                             onClick={() =>
                               banUser.mutate({
                                 userId: u.id,
@@ -241,6 +265,46 @@ export function AdminApp({ currentUserId }: { currentUserId: string }) {
                           >
                             {u.banned ? "Разблокировать" : "Заблокировать"}
                           </Button>
+                          <AlertDialog>
+                            <AlertDialogTrigger
+                              render={
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="text-destructive"
+                                  disabled={actionPending}
+                                />
+                              }
+                            >
+                              <IconTrash />
+                              Удалить
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>
+                                  Удалить пользователя?
+                                </AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  Аккаунт {u.email}, все его заметки, папки и
+                                  аудиозаписи будут удалены безвозвратно.
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>Отмена</AlertDialogCancel>
+                                <AlertDialogAction
+                                  variant="destructive"
+                                  disabled={deleteUser.isPending}
+                                  onClick={() =>
+                                    deleteUser.mutate({ id: u.id })
+                                  }
+                                >
+                                  {deleteUser.isPending
+                                    ? "Удаление…"
+                                    : "Удалить"}
+                                </AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
                         </div>
                       )}
                     </TableCell>

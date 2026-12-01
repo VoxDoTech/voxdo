@@ -1,5 +1,5 @@
 import { env, logger } from "@voxdo/config";
-import { db, Note } from "@voxdo/db";
+import { getDb, Note } from "@voxdo/db";
 import { downloadFromS3 } from "@voxdo/storage";
 import { eq, sql } from "drizzle-orm";
 
@@ -90,7 +90,7 @@ export async function transcribeNote(
 
     // Fill `content`/`title` only where the user hasn't typed anything —
     // edits made while the note was `processing` must survive the write.
-    await db
+    await getDb()
       .update(Note)
       .set({
         status: "ready",
@@ -139,7 +139,7 @@ async function fail(
 }
 
 async function markError(noteId: string, message: string): Promise<void> {
-  await db
+  await getDb()
     .update(Note)
     .set({ status: "error", errorMessage: message.slice(0, 1000) })
     .where(eq(Note.id, noteId));

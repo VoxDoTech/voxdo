@@ -1,7 +1,7 @@
+import { tasks } from "@trigger.dev/sdk";
 import { env, logger } from "@voxdo/config";
 import { sendTemplateEmail, type TemplateEmail } from "@voxdo/emails";
 import { deleteFromS3 } from "@voxdo/storage";
-import { tasks } from "@trigger.dev/sdk";
 
 import { type TranscribeNoteInput, transcribeNote } from "./transcription";
 import type { deleteAudioTask } from "./workflows/delete-audio";

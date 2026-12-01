@@ -1,5 +1,5 @@
-import type { appRouter } from "@voxdo/api";
 import type { RouterClient } from "@orpc/server";
+import type { appRouter } from "@voxdo/api";
 
 declare global {
   // eslint-disable-next-line no-var

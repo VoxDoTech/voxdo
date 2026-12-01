@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  IconDotsVertical,
+  IconLogout,
+  IconUserCircle,
+} from "@tabler/icons-react";
 import { paths } from "@voxdo/config";
 import {
   Avatar,
@@ -17,11 +22,6 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@voxdo/ui";
-import {
-  IconDotsVertical,
-  IconLogout,
-  IconUserCircle,
-} from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
 
 import { authClient } from "~/auth/client";

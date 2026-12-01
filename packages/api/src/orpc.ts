@@ -16,11 +16,11 @@
  * @see https://orpc.dev/docs/server/context
  */
 
+import { os } from "@orpc/server";
 import type { Session } from "@voxdo/auth";
 import { isAdmin } from "@voxdo/auth/roles";
 import { logger } from "@voxdo/config";
-import { db } from "@voxdo/db";
-import { os } from "@orpc/server";
+import { getDb } from "@voxdo/db";
 
 export interface CreateORPCContextOptions {
   /** Request headers, kept on the context for procedures that need them. */
@@ -39,7 +39,7 @@ export function createORPCContext(opts: CreateORPCContextOptions) {
   return {
     session: opts.session,
     headers: opts.headers,
-    db,
+    db: getDb(),
     defer: opts.defer ?? ((promise: Promise<unknown>) => void promise),
   };
 }

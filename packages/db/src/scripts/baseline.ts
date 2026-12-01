@@ -1,4 +1,4 @@
-import { db } from "../client";
+import { getDb } from "../client";
 import { baselineMigrations } from "../migrations";
 
 /**
@@ -10,7 +10,7 @@ import { baselineMigrations } from "../migrations";
  */
 async function main() {
   try {
-    const result = await baselineMigrations(db);
+    const result = await baselineMigrations(getDb());
     console.log(
       result === "baselined"
         ? "✓ Recorded 0000_init as applied. Now run `bun db:migrate`."

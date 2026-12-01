@@ -1,5 +1,5 @@
-import { sendTemplateEmail, type TemplateEmail } from "@voxdo/emails";
 import { task } from "@trigger.dev/sdk";
+import { sendTemplateEmail, type TemplateEmail } from "@voxdo/emails";
 
 /**
  * Sends a template email from Trigger.dev, with retries.

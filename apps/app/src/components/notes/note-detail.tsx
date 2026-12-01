@@ -1,5 +1,7 @@
 "use client";
 
+import { IconArrowLeft, IconMicrophone, IconTrash } from "@tabler/icons-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { paths } from "@voxdo/config";
 import {
   AlertDialog,
@@ -23,8 +25,6 @@ import {
   Textarea,
   toast,
 } from "@voxdo/ui";
-import { IconArrowLeft, IconMicrophone, IconTrash } from "@tabler/icons-react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";

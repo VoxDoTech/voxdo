@@ -1,8 +1,8 @@
-import type { AppRouter } from "@voxdo/api";
 import { Preferences } from "@capacitor/preferences";
 import { createORPCClient } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
 import type { RouterClient } from "@orpc/server";
+import type { AppRouter } from "@voxdo/api";
 import { z } from "zod";
 
 /**

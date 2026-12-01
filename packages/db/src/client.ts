@@ -39,4 +39,9 @@ function createDatabase(): Database {
   return drizzlePg({ client: pool, schema, casing: "snake_case" });
 }
 
-export const db: Database = createDatabase();
+let database: Database | undefined;
+
+export function getDb(): Database {
+  database ??= createDatabase();
+  return database;
+}

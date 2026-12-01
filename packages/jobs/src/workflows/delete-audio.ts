@@ -1,5 +1,5 @@
-import { deleteFromS3 } from "@voxdo/storage";
 import { task } from "@trigger.dev/sdk";
+import { deleteFromS3 } from "@voxdo/storage";
 
 /**
  * Deletes a voice note's recording from S3 after the note row is gone.

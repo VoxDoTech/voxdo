@@ -1,4 +1,3 @@
-import { env, logger } from "@voxdo/config";
 import {
   DeleteObjectCommand,
   GetObjectCommand,
@@ -6,6 +5,7 @@ import {
   S3Client,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { env, logger } from "@voxdo/config";
 
 const s3Endpoint = env.AWS_S3_ENDPOINT;
 const s3ForcePathStyle = env.AWS_S3_FORCE_PATH_STYLE !== "false";

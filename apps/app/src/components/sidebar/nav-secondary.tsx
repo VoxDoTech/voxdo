@@ -1,5 +1,6 @@
 "use client";
 
+import type { Icon } from "@tabler/icons-react";
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -7,7 +8,6 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@voxdo/ui";
-import type { Icon } from "@tabler/icons-react";
 import type * as React from "react";
 
 export function NavSecondary({

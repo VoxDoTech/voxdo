@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { Note } from "@voxdo/db";
 import { call } from "@orpc/server";
+import { Note } from "@voxdo/db";
 import { eq } from "drizzle-orm";
 
 import { createSession, setupTestApi } from "../../../test/helpers";

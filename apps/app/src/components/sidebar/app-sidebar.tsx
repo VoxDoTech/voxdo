@@ -1,5 +1,11 @@
 "use client";
 
+import {
+  IconInnerShadowTop,
+  IconMicrophone,
+  IconSettings,
+  IconShield,
+} from "@tabler/icons-react";
 import { APP_CONFIG, paths } from "@voxdo/config";
 import {
   Sidebar,
@@ -11,12 +17,6 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@voxdo/ui";
-import {
-  IconInnerShadowTop,
-  IconMicrophone,
-  IconSettings,
-  IconShield,
-} from "@tabler/icons-react";
 import type * as React from "react";
 import { NavMain, NavSecondary, NavUser } from "~/components/sidebar";
 
