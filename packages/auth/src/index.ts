@@ -29,6 +29,8 @@ export function initAuth<
   extraPlugins?: TExtraPlugins;
   /** Defaults to the app database; tests pass an in-memory PGlite one. */
   database?: Database;
+  /** Extra origins appended to the built-in trustedOrigins list. */
+  trustedOrigins?: string[];
 }) {
   const config = {
     database: drizzleAdapter(options.database ?? db, {
@@ -46,6 +48,7 @@ export function initAuth<
       "http://localhost",
       "https://localhost",
       "capacitor://localhost",
+      ...(options.trustedOrigins ?? []),
     ],
     secret: options.secret,
     /**

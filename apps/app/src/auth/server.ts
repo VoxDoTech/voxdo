@@ -23,6 +23,10 @@ const productionUrl = env.VERCEL_PROJECT_PRODUCTION_URL
 export const auth = initAuth({
   baseUrl,
   productionUrl,
+  // Preview deployments are reachable under several *.vercel.app aliases
+  // (VERCEL_URL, branch and project aliases); baseURL alone only covers
+  // one, so trust all Vercel origins for auth requests.
+  trustedOrigins: env.VERCEL_ENV ? ["https://*.vercel.app"] : undefined,
   secret: env.AUTH_SECRET,
   googleClientId: env.AUTH_GOOGLE_ID,
   googleClientSecret: env.AUTH_GOOGLE_SECRET,
