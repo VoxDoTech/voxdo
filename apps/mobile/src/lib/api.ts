@@ -98,6 +98,22 @@ async function authRequest(
   return { ok: true };
 }
 
+/**
+ * Downloads a voice note's audio through the authenticated API and returns
+ * a blob object URL for the `<audio>` element. Presigned storage URLs are
+ * not usable from the app: in dev they point at the dev machine's localhost
+ * (unreachable from a phone/emulator), and media elements cannot send the
+ * bearer token. The caller must revoke the URL with `URL.revokeObjectURL`.
+ */
+export async function fetchNoteAudioUrl(noteId: string): Promise<string> {
+  const res = await fetch(
+    `${API_URL}/api/note-audio/${encodeURIComponent(noteId)}`,
+    { headers: await authHeaders() },
+  );
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return URL.createObjectURL(await res.blob());
+}
+
 export function signIn(email: string, password: string) {
   return authRequest("sign-in/email", { email, password });
 }

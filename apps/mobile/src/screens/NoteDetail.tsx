@@ -5,7 +5,7 @@ import { AudioPlayer } from "../components/AudioPlayer";
 import { Icon } from "../components/Icon";
 import { Sheet } from "../components/Sheet";
 import { useToast } from "../components/Toast";
-import { api } from "../lib/api";
+import { api, fetchNoteAudioUrl } from "../lib/api";
 import { formatClock, formatFull, wordCount } from "../lib/format";
 
 type SaveState = "idle" | "saving" | "saved" | "error";
@@ -31,6 +31,7 @@ export function NoteDetailScreen({
   const [folderId, setFolderId] = useState(note.folderId);
   const [folders, setFolders] = useState<Folder[]>([]);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [audioError, setAudioError] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [editSeq, setEditSeq] = useState(0);
   const [saveState, setSaveState] = useState<SaveState>("idle");
@@ -55,10 +56,25 @@ export function NoteDetailScreen({
 
   useEffect(() => {
     if (note.kind !== "voice") return;
-    api.note
-      .audioUrl({ id: note.id })
-      .then((result) => setAudioUrl(result.url))
-      .catch(() => undefined);
+    let objectUrl: string | null = null;
+    let cancelled = false;
+    setAudioError(false);
+    fetchNoteAudioUrl(note.id)
+      .then((url) => {
+        if (cancelled) {
+          URL.revokeObjectURL(url);
+          return;
+        }
+        objectUrl = url;
+        setAudioUrl(url);
+      })
+      .catch(() => {
+        if (!cancelled) setAudioError(true);
+      });
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
   }, [note.id, note.kind]);
 
   // Poll while transcription runs, then fill in the transcript.
@@ -371,7 +387,15 @@ export function NoteDetailScreen({
           )}
         </div>
 
-        {audioUrl && <AudioPlayer src={audioUrl} />}
+        {audioUrl && (
+          <AudioPlayer src={audioUrl} durationHint={note.audioDurationSec} />
+        )}
+        {audioError && (
+          <div className="inline-error">
+            <Icon name="alert" size={18} />
+            <span>Не удалось загрузить аудио записи.</span>
+          </div>
+        )}
 
         <button
           type="button"

@@ -5,10 +5,16 @@ import { Icon } from "./Icon";
 
 interface Props {
   src: string;
+  /**
+   * Fallback duration in seconds. MediaRecorder-produced WebM often has no
+   * duration in its header, so `loadedmetadata` reports Infinity — the
+   * server-side value keeps the progress bar and clock meaningful.
+   */
+  durationHint?: number | null;
 }
 
 /** Minimal custom player: play/pause, seekable progress, elapsed/total. */
-export function AudioPlayer({ src }: Props) {
+export function AudioPlayer({ src, durationHint }: Props) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
   const [duration, setDuration] = useState(0);
@@ -60,7 +66,16 @@ export function AudioPlayer({ src }: Props) {
     setCurrent(value);
   };
 
-  const progress = duration > 0 ? (current / duration) * 100 : 0;
+  const effectiveDuration =
+    duration > 0
+      ? duration
+      : durationHint && durationHint > 0
+        ? durationHint
+        : 0;
+  const progress =
+    effectiveDuration > 0
+      ? Math.min(100, (current / effectiveDuration) * 100)
+      : 0;
 
   return (
     <div className={`player${error ? " player-error" : ""}`}>
@@ -80,9 +95,10 @@ export function AudioPlayer({ src }: Props) {
           type="range"
           className="player-range"
           min={0}
-          max={duration || 0}
+          max={effectiveDuration || 0}
           step={0.1}
           value={current}
+          disabled={error || duration <= 0}
           onChange={(event) => seek(Number(event.target.value))}
           aria-label="Позиция воспроизведения"
           style={{ "--progress": `${progress}%` } as CSSProperties}

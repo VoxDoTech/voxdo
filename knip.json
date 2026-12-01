@@ -10,7 +10,7 @@
       "ignoreBinaries": ["generate"]
     },
     "apps/app": {
-      "ignoreDependencies": ["@voxdo/db", "@tailwindcss/postcss"]
+      "ignoreDependencies": ["@tailwindcss/postcss"]
     },
     "packages/auth": {
       "entry": ["script/auth-cli.ts"]
