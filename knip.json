@@ -22,6 +22,9 @@
     "packages/emails": {
       "ignoreDependencies": ["@react-email/preview-server"]
     },
+    "packages/jobs": {
+      "ignoreDependencies": ["import-in-the-middle"]
+    },
     "tooling/tailwind": {
       "ignoreDependencies": ["@tailwindcss/postcss", "postcss", "tailwindcss"]
     }

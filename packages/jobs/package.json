@@ -16,8 +16,8 @@
   "scripts": {
     "build": "tsc",
     "clean": "git clean -xdf .cache .turbo dist node_modules",
-    "dev": "bun --env-file=../../.env x trigger dev",
-    "deploy": "bun --env-file=../../.env x trigger deploy",
+    "dev": "NODE_OPTIONS=--no-experimental-webstorage bun --env-file=../../.env x trigger dev",
+    "deploy": "NODE_OPTIONS=--no-experimental-webstorage bun --env-file=../../.env x trigger deploy",
     "format": "biome format .",
     "lint": "biome lint .",
     "check": "biome check .",
@@ -29,7 +29,8 @@
     "@voxdo/db": "workspace:*",
     "@voxdo/emails": "workspace:*",
     "@voxdo/storage": "workspace:*",
-    "drizzle-orm": "0.45.4"
+    "drizzle-orm": "0.45.4",
+    "import-in-the-middle": "3.7.1"
   },
   "devDependencies": {
     "@types/node": "26.6.11",
