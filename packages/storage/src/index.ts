@@ -39,9 +39,10 @@ export async function uploadBufferToS3(
   key: string,
   body: Buffer | Uint8Array,
   contentType?: string,
+  options?: { overwrite?: boolean },
 ): Promise<{ key: string; bucket: string; etag?: string }> {
   return driver() === "vercel-blob"
-    ? blobUploadBuffer(key, body, contentType)
+    ? blobUploadBuffer(key, body, contentType, options)
     : s3UploadBuffer(key, body, contentType);
 }
 

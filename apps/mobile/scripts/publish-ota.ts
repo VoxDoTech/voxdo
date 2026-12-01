@@ -87,6 +87,7 @@ await uploadBufferToS3(
   "mobile-updates/latest.json",
   Buffer.from(manifest, "utf8"),
   "application/json",
+  { overwrite: true },
 );
 console.log(`\nOTA update ${version} published.`);
 console.log(

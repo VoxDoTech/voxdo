@@ -32,12 +32,14 @@ export async function blobUploadBuffer(
   key: string,
   body: Buffer | Uint8Array,
   contentType?: string,
+  options?: { overwrite?: boolean },
 ): Promise<{ key: string; bucket: string; etag?: string }> {
   try {
     const blob = await put(key, Buffer.from(body), {
       access: access(),
       addRandomSuffix: false,
       contentType: contentType ?? "application/octet-stream",
+      ...(options?.overwrite ? { allowOverwrite: true } : {}),
     });
     return { key: blob.pathname, bucket: "vercel-blob", etag: blob.etag };
   } catch (err) {
