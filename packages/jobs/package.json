@@ -24,17 +24,17 @@
     "typecheck": "tsc --noEmit --emitDeclarationOnly false"
   },
   "dependencies": {
+    "@trigger.dev/sdk": "4.8.10",
     "@voxdo/config": "workspace:*",
     "@voxdo/db": "workspace:*",
     "@voxdo/emails": "workspace:*",
     "@voxdo/storage": "workspace:*",
-    "@trigger.dev/sdk": "4.8.10",
     "drizzle-orm": "0.45.4",
     "import-in-the-middle": "3.6.0"
   },
   "devDependencies": {
-    "@voxdo/tsconfig": "workspace:*",
     "@types/node": "26.6.11",
+    "@voxdo/tsconfig": "workspace:*",
     "trigger.dev": "4.8.10",
     "typescript": "7.0.2"
   }

@@ -36,9 +36,9 @@
     "vaul": "^1.1.2"
   },
   "devDependencies": {
-    "@voxdo/tsconfig": "workspace:*",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "@voxdo/tsconfig": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "typescript": "7.0.2",
