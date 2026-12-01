@@ -1,4 +1,4 @@
-import { readFileSync } from "fs";
+import { readFileSync } from "node:fs";
 import { Pool } from "pg";
 
 const env = readFileSync("C:/Projects/voxdo/.env", "utf8");
@@ -27,7 +27,7 @@ try {
     for (const s of stmts) {
       await client.query(s);
       n++;
-      process.stdout.write(n + " ");
+      process.stdout.write(`${n} `);
     }
   }
   await client.query("rollback");

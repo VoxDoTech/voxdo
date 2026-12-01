@@ -52,7 +52,7 @@ For new features:
 ### Prerequisites
 
 - [Bun](https://bun.sh) v1.3.3 or higher
-- [Node.js](https://nodejs.org) v22.21.0 or higher (for compatibility)
+- [Node.js](https://nodejs.org) v26.13.1 or higher, but lower than v27
 - Git
 
 ### Setup
