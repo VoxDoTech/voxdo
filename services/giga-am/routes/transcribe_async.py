@@ -1,13 +1,12 @@
 """
 Асинхронный эндпоинт транскрипции с поддержкой Inngest callback.
 """
-import asyncio
 import logging
 import uuid
-from typing import Any, Dict, Optional, Set
+from typing import Any, Dict, Optional
 
 import httpx
-from fastapi import APIRouter, Form, HTTPException, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Form, HTTPException, UploadFile
 from fastapi.responses import JSONResponse
 
 from config import settings
@@ -23,9 +22,6 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=["async-transcription"])
 pipeline_service = PipelineService()
-
-# Set для отслеживания background tasks
-BACKGROUND_TASKS: Set[asyncio.Task] = set()
 
 
 async def send_webhook_callback(
@@ -108,6 +104,7 @@ async def process_task_background(task_id: str):
 
 @router.post("/transcribe-async")
 async def transcribe_async(
+    background_tasks: BackgroundTasks,
     file: UploadFile,
     filename: str = Form(...),
     callback_url: Optional[str] = Form(None)
@@ -148,18 +145,16 @@ async def transcribe_async(
             options={"callback_url": callback_url} if callback_url else None,
         )
         
-        # Запускаем фоновую обработку с отслеживанием
-        background_task = asyncio.create_task(process_task_background(task.task_id))
-        BACKGROUND_TASKS.add(background_task)
-        background_task.add_done_callback(BACKGROUND_TASKS.discard)
-        
+        background_tasks.add_task(process_task_background, task.task_id)
+
         return JSONResponse(
             status_code=202,
             content={
                 "task_id": task.task_id,
                 "status": "pending",
                 "message": "Task created and processing in background"
-            }
+            },
+            background=background_tasks,
         )
         
     except FileSizeError as fse:
