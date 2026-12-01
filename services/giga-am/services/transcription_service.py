@@ -1,5 +1,7 @@
 import logging
 import os
+import subprocess
+import tempfile
 import threading
 import asyncio
 import time
@@ -7,12 +9,18 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Dict, Any, Optional
 import gigaam
+import soundfile
 import torch
 import torchaudio
 from config import settings
 from utils.exceptions import ModelLoadError, GigaTimeoutError
 
 logger = logging.getLogger(__name__)
+
+GIGAAM_SAMPLE_RATE = 16000
+SHORT_AUDIO_LIMIT_SEC = 24.0
+FALLBACK_CHUNK_DURATION_SEC = 20.0
+
 
 def to_safe_float(value) -> Optional[float]:
     """
@@ -426,80 +434,170 @@ class TranscriptionService:
 
         return start, end, str(text or "")
     
+    @staticmethod
+    def _convert_to_wav(audio_path: str) -> str:
+        fd, wav_path = tempfile.mkstemp(suffix=".wav")
+        os.close(fd)
+        cmd = [
+            "ffmpeg",
+            "-nostdin",
+            "-y",
+            "-i",
+            audio_path,
+            "-f",
+            "wav",
+            "-ac",
+            "1",
+            "-acodec",
+            "pcm_s16le",
+            "-ar",
+            str(GIGAAM_SAMPLE_RATE),
+            wav_path,
+        ]
+        completed = subprocess.run(cmd, capture_output=True, check=False)
+        if completed.returncode != 0:
+            os.unlink(wav_path)
+            stderr = completed.stderr.decode("utf-8", errors="replace")[-500:]
+            raise RuntimeError(f"Не удалось декодировать аудио через ffmpeg: {stderr}")
+        return wav_path
+
+    @staticmethod
+    def _duration_seconds(wav_path: str) -> float:
+        info = soundfile.info(wav_path)
+        if not info.samplerate:
+            return 0.0
+        return info.frames / info.samplerate
+
+    @staticmethod
+    def _raw_result_segments(raw_result: Any) -> list[Any]:
+        if raw_result is None:
+            return []
+        if isinstance(raw_result, (list, tuple)):
+            return list(raw_result)
+        if hasattr(raw_result, "segments"):
+            return list(raw_result.segments)
+        if hasattr(raw_result, "utterances"):
+            return list(raw_result.utterances)
+        try:
+            return list(raw_result)
+        except TypeError:
+            return [raw_result]
+
+    @staticmethod
+    def _transcription_text(raw_result: Any) -> str:
+        if isinstance(raw_result, str):
+            return raw_result
+        return str(getattr(raw_result, "text", "") or "")
+
+    @staticmethod
+    def _extract_wav_chunk(wav_path: str, start: float, duration: float) -> str:
+        fd, chunk_path = tempfile.mkstemp(suffix=".wav")
+        os.close(fd)
+        cmd = [
+            "ffmpeg",
+            "-nostdin",
+            "-y",
+            "-ss",
+            f"{start:.3f}",
+            "-i",
+            wav_path,
+            "-t",
+            f"{duration:.3f}",
+            "-f",
+            "wav",
+            "-ac",
+            "1",
+            "-acodec",
+            "pcm_s16le",
+            "-ar",
+            str(GIGAAM_SAMPLE_RATE),
+            chunk_path,
+        ]
+        completed = subprocess.run(cmd, capture_output=True, check=False)
+        if completed.returncode != 0:
+            os.unlink(chunk_path)
+            stderr = completed.stderr.decode("utf-8", errors="replace")[-500:]
+            raise RuntimeError(f"Не удалось нарезать аудио через ffmpeg: {stderr}")
+        return chunk_path
+
+    def _transcribe_fixed_chunks(self, wav_path: str, duration: float):
+        result = []
+        start = 0.0
+        while start < duration:
+            chunk_duration = min(FALLBACK_CHUNK_DURATION_SEC, duration - start)
+            chunk_path = self._extract_wav_chunk(wav_path, start, chunk_duration)
+            try:
+                with self._model_lock:
+                    raw_result = self.model.transcribe(chunk_path)
+                text = self._transcription_text(raw_result).strip()
+                if text:
+                    result.append({
+                        "start": start,
+                        "end": min(start + chunk_duration, duration),
+                        "text": text,
+                    })
+            finally:
+                if os.path.exists(chunk_path):
+                    os.unlink(chunk_path)
+            start += chunk_duration
+        return result
+
     def _transcribe_sync(self, audio_path: str):
         """Синхронное распознавание в отдельном потоке"""
         logger.info(f"Начало распознавания: {audio_path}")
-        
+
         # Проверяем существование файла
         if not os.path.exists(audio_path):
             raise FileNotFoundError(f"Аудиофайл не найден: {audio_path}")
-        
+
         # Проверяем размер файла
         file_size = os.path.getsize(audio_path)
         logger.info(f"Размер аудиофайла: {file_size} bytes")
-        
-        # Сначала пробуем передать путь к файлу
+
+        normalized_path = None
         try:
-            with self._model_lock:
-                raw_result = self.model.transcribe_longform(audio_path)
-                
-                # Конвертируем результат в список если это объект LongformTranscriptionResult
-                if not isinstance(raw_result, (list, tuple)):
-                    try:
-                        result = list(raw_result)
-                    except TypeError:
-                        if hasattr(raw_result, 'segments'):
-                            result = list(raw_result.segments)
-                        elif hasattr(raw_result, 'utterances'):
-                            result = list(raw_result.utterances)
-                        else:
-                            result = [raw_result]
-                else:
-                    result = list(raw_result)
-                
-                logger.info(f"Распознавание успешно завершено, сегментов: {len(result) if result else 0}")
+            normalized_path = self._convert_to_wav(audio_path)
+            duration = self._duration_seconds(normalized_path)
+            logger.info(f"Длительность аудио после нормализации: {duration:.2f} сек")
+
+            if duration <= SHORT_AUDIO_LIMIT_SEC:
+                with self._model_lock:
+                    raw_result = self.model.transcribe(normalized_path)
+                result = [{
+                    "start": 0.0,
+                    "end": duration,
+                    "text": self._transcription_text(raw_result),
+                }]
+                logger.info(
+                    f"Короткое распознавание успешно завершено, сегментов: {len(result)}"
+                )
                 return result
-        except (RuntimeError, ValueError, OSError) as model_error:
-            # Для ошибок модели/обработки используем fallback с librosa
-            # Используем обычный transcribe вместо transcribe_longform, чтобы избежать загрузки pyannote
-            logger.info(f"Не удалось распознать по пути к файлу (ошибка модели): {model_error}")
-            logger.info("Пробуем использовать обычный transcribe с загруженными аудиоданными")
-            
-            # Загружаем аудиоданные с помощью librosa ВНЕ блокировки
-            import librosa
-            import torch
-            audio_data, sample_rate = librosa.load(audio_path, sr=16000, mono=True)
-            logger.info(f"Аудиоданные загружены: длина={len(audio_data)}, sample_rate={sample_rate}")
-            
-            # Конвертируем в тензор torch и передаем в обычный transcribe
-            with self._model_lock:
-                audio_tensor = torch.from_numpy(audio_data).float()
-                raw_result = self.model.transcribe(audio_tensor)
-                
-                # Обычный transcribe возвращает строку, конвертируем в формат сегментов
-                if isinstance(raw_result, str):
-                    # Создаем один сегмент с полным текстом
-                    duration = len(audio_data) / sample_rate
-                    result = [{
-                        "start": 0.0,
-                        "end": duration,
-                        "text": raw_result
-                    }]
-                elif not isinstance(raw_result, (list, tuple)):
-                    try:
-                        result = list(raw_result)
-                    except TypeError:
-                        if hasattr(raw_result, 'segments'):
-                            result = list(raw_result.segments)
-                        elif hasattr(raw_result, 'utterances'):
-                            result = list(raw_result.utterances)
-                        else:
-                            result = [raw_result]
-                else:
-                    result = list(raw_result)
-                
-                logger.info(f"Распознавание успешно завершено, сегментов: {len(result) if result else 0}")
+
+            try:
+                with self._model_lock:
+                    raw_result = self.model.transcribe_longform(normalized_path)
+                result = self._raw_result_segments(raw_result)
+                logger.info(
+                    f"Длинное распознавание успешно завершено, сегментов: {len(result)}"
+                )
                 return result
+            except Exception as model_error:
+                logger.warning(
+                    f"longform-распознавание не удалось, используем нарезку по "
+                    f"{FALLBACK_CHUNK_DURATION_SEC} сек: {model_error}",
+                    exc_info=True,
+                )
+                result = self._transcribe_fixed_chunks(normalized_path, duration)
+                logger.info(
+                    f"Распознавание нарезкой успешно завершено, сегментов: {len(result)}"
+                )
+                return result
+        finally:
+            if normalized_path and os.path.exists(normalized_path):
+                try:
+                    os.unlink(normalized_path)
+                except Exception as e:
+                    logger.warning(f"Failed to cleanup normalized wav {normalized_path}: {e}")
     
     def format_transcription_text(self, result: Dict[str, Any]) -> str:
         """
