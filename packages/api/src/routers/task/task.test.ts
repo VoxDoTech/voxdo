@@ -81,6 +81,40 @@ describe("task.create/list", () => {
       ),
     ).rejects.toMatchObject({ code: "BAD_REQUEST" });
   });
+
+  it("sorts dated active tasks first and completed tasks last", async () => {
+    const session = await createSession(api.db);
+    const create = (input: Record<string, unknown>) =>
+      call(taskRouter.create, input, { context: api.context(session) });
+
+    const undated = await create({ title: "Без даты" });
+    const later = await create({
+      title: "Позже",
+      dueAt: "2027-01-02T12:00:00.000Z",
+    });
+    const sooner = await create({
+      title: "Скоро",
+      dueAt: "2027-01-01T12:00:00.000Z",
+    });
+    const completed = await create({ title: "Готово" });
+    await call(
+      taskRouter.toggle,
+      { id: completed.id, completed: true },
+      { context: api.context(session) },
+    );
+
+    const list = await call(
+      taskRouter.list,
+      {},
+      { context: api.context(session) },
+    );
+    expect(list.map((task) => task.id)).toEqual([
+      sooner.id,
+      later.id,
+      undated.id,
+      completed.id,
+    ]);
+  });
 });
 
 describe("task update/toggle/delete", () => {

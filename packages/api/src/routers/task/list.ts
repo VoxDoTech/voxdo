@@ -1,12 +1,8 @@
 import { Task } from "@voxdo/db";
-import { eq } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { protectedProcedure } from "../../orpc";
-
-function timestamp(value: Date | string | null): number {
-  return value ? new Date(value).getTime() : Number.MAX_SAFE_INTEGER;
-}
 
 /**
  * List the current user's tasks. Active tasks come first, then completed ones;
@@ -23,25 +19,21 @@ export const list = protectedProcedure
     }),
   )
   .handler(async ({ context, input }) => {
-    const rows = await context.db.query.Task.findMany({
-      where: eq(Task.userId, context.session.user.id),
-      limit: input.limit + input.offset,
-      orderBy: (tasks, { desc }) => [desc(tasks.createdAt)],
-    });
-
-    const visible = input.includeCompleted
-      ? rows
-      : rows.filter((task) => !task.completedAt);
-
-    return visible
-      .sort((left, right) => {
-        const completed =
-          Number(Boolean(left.completedAt)) -
-          Number(Boolean(right.completedAt));
-        if (completed !== 0) return completed;
-        const due = timestamp(left.dueAt) - timestamp(right.dueAt);
-        if (due !== 0) return due;
-        return timestamp(right.createdAt) - timestamp(left.createdAt);
-      })
-      .slice(input.offset, input.offset + input.limit);
+    return context.db
+      .select()
+      .from(Task)
+      .where(
+        and(
+          eq(Task.userId, context.session.user.id),
+          input.includeCompleted ? undefined : isNull(Task.completedAt),
+        ),
+      )
+      .orderBy(
+        sql`case when ${Task.completedAt} is null then 0 else 1 end`,
+        sql`case when ${Task.dueAt} is null then 1 else 0 end`,
+        asc(Task.dueAt),
+        desc(Task.createdAt),
+      )
+      .limit(input.limit)
+      .offset(input.offset);
   });

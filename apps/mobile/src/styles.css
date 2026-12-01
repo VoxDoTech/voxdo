@@ -2873,12 +2873,14 @@ html[data-theme='light'] .update-banner {
 }
 
 .task-title {
+  display: -webkit-box;
   overflow: hidden;
   font-size: 0.94rem;
   font-weight: 650;
   line-height: 1.35;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  word-break: break-word;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .task-card.completed .task-title {

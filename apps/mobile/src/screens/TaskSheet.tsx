@@ -11,6 +11,7 @@ type DateMode = "none" | "today" | "tomorrow" | "custom";
 interface Props {
   open: boolean;
   task: Task | null;
+  defaultDateMode: DateMode;
   onClose: () => void;
   onSaved: (task: Task) => void;
   onDeleted: (id: string) => void;
@@ -46,6 +47,7 @@ function dayDiff(date: Date): number {
 export function TaskSheet({
   open,
   task,
+  defaultDateMode,
   onClose,
   onSaved,
   onDeleted,
@@ -77,14 +79,14 @@ export function TaskSheet({
       setCustomDate(dateInputValue(due));
       setTime(task.allDay ? "" : timeInputValue(due));
     } else {
-      setDateMode("none");
+      setDateMode(task ? "none" : defaultDateMode);
       setCustomDate(dateInputValue(new Date()));
       setTime("");
     }
 
     const timer = setTimeout(() => titleRef.current?.focus(), 260);
     return () => clearTimeout(timer);
-  }, [open, task]);
+  }, [open, task, defaultDateMode]);
 
   const dateForMode = (): Date => {
     if (dateMode === "today") return new Date();

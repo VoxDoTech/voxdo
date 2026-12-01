@@ -111,6 +111,9 @@ function buildSections(tasks: Task[], view: View): Section[] {
       ...(today.length
         ? [{ key: "today", label: "Сегодня", tasks: today }]
         : []),
+      ...(undated.length
+        ? [{ key: "undated", label: "Без даты", tasks: undated }]
+        : []),
       ...(completedToday.length
         ? [
             {
@@ -433,6 +436,9 @@ export function TasksScreen({ reloadKey, onOpenNote, onRecord }: Props) {
       <TaskSheet
         open={sheetOpen}
         task={editing}
+        defaultDateMode={
+          view === "today" ? "today" : view === "upcoming" ? "tomorrow" : "none"
+        }
         onClose={() => setSheetOpen(false)}
         onSaved={saveToList}
         onDeleted={(id) =>
