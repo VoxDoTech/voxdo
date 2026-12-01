@@ -1,6 +1,6 @@
-import { env, logger } from "@acme/config";
-import { sendTemplateEmail, type TemplateEmail } from "@acme/emails";
-import { deleteFromS3 } from "@acme/storage";
+import { env, logger } from "@voxdo/config";
+import { sendTemplateEmail, type TemplateEmail } from "@voxdo/emails";
+import { deleteFromS3 } from "@voxdo/storage";
 import { tasks } from "@trigger.dev/sdk";
 
 import { type TranscribeNoteInput, transcribeNote } from "./transcription";
@@ -9,7 +9,7 @@ import type { sendEmailTask } from "./workflows/send-email";
 import type { transcribeAudioTask } from "./workflows/transcribe-audio";
 
 /**
- * App-facing entry of `@acme/jobs`: safe to import whether or not
+ * App-facing entry of `@voxdo/jobs`: safe to import whether or not
  * Trigger.dev is configured. Tasks are triggered by id through the
  * Trigger.dev API (type-only imports keep the task modules — and their
  * runtime dependencies — out of the app bundle).

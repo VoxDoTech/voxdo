@@ -1,4 +1,4 @@
-import type { RouterOutputs } from "@acme/api";
+import type { RouterOutputs } from "@voxdo/api";
 import {
   useCallback,
   useEffect,

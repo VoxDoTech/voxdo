@@ -1,5 +1,5 @@
-import { Skeleton } from "@acme/ui";
-import { Frame, FramePanel } from "@acme/ui/reui/frame";
+import { Skeleton } from "@voxdo/ui";
+import { Frame, FramePanel } from "@voxdo/ui/reui/frame";
 
 import type { ReactNode } from "react";
 

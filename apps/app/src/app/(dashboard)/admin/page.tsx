@@ -1,5 +1,5 @@
-import { isAdmin } from "@acme/auth/roles";
-import { Skeleton } from "@acme/ui";
+import { isAdmin } from "@voxdo/auth/roles";
+import { Skeleton } from "@voxdo/ui";
 import { Suspense } from "react";
 import { getSession } from "~/auth/server";
 import { AdminApp } from "~/components/admin/admin-app";

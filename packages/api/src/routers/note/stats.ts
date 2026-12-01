@@ -1,4 +1,4 @@
-import { Folder, Note } from "@acme/db";
+import { Folder, Note } from "@voxdo/db";
 import { eq, sql } from "drizzle-orm";
 
 import { protectedProcedure } from "../../orpc";

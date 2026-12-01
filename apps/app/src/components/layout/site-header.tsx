@@ -9,7 +9,7 @@ import {
   BreadcrumbSeparator,
   Separator,
   SidebarTrigger,
-} from "@acme/ui";
+} from "@voxdo/ui";
 
 interface SiteHeaderProps {
   title?: string;

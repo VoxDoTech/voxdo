@@ -1,4 +1,4 @@
-import { Note } from "@acme/db";
+import { Note } from "@voxdo/db";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 

@@ -1,5 +1,5 @@
 {
-  "name": "@acme/validators",
+  "name": "@voxdo/validators",
   "private": true,
   "type": "module",
   "exports": {
@@ -23,7 +23,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@acme/tsconfig": "workspace:*",
+    "@voxdo/tsconfig": "workspace:*",
     "@types/bun": "1.4.5",
     "typescript": "7.0.2"
   }

@@ -1,4 +1,4 @@
-import type { RouterOutputs } from "@acme/api";
+import type { RouterOutputs } from "@voxdo/api";
 import { useEffect, useState } from "react";
 import type { Note } from "../App";
 import { Icon, type IconName } from "../components/Icon";

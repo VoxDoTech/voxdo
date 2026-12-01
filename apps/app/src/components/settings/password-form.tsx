@@ -12,13 +12,13 @@ import {
   FormMessage,
   PasswordInput,
   toast,
-} from "@acme/ui";
-import { Alert, AlertDescription, AlertTitle } from "@acme/ui/reui/alert";
+} from "@voxdo/ui";
+import { Alert, AlertDescription, AlertTitle } from "@voxdo/ui/reui/alert";
 import {
   type ChangePasswordFormValues,
   changePasswordFormSchema,
   PASSWORD_MIN_LENGTH,
-} from "@acme/validators";
+} from "@voxdo/validators";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleAlert } from "lucide-react";
 import { useState } from "react";

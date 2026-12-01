@@ -1,7 +1,7 @@
 export type StorageDriver = "s3" | "vercel-blob";
 
 /**
- * Pure driver-selection logic, mirroring `@acme/db`'s selectDbDriver.
+ * Pure driver-selection logic, mirroring `@voxdo/db`'s selectDbDriver.
  *
  * - Explicit `STORAGE_DRIVER` always wins (`s3` | `vercel-blob`).
  * - Otherwise Vercel Blob credentials (`BLOB_READ_WRITE_TOKEN`, or OIDC via

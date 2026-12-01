@@ -1,6 +1,6 @@
-import { Folder, Note } from "@acme/db";
-import { dispatchTranscription } from "@acme/jobs";
-import { deleteFromS3, generateS3Key, uploadBufferToS3 } from "@acme/storage";
+import { Folder, Note } from "@voxdo/db";
+import { dispatchTranscription } from "@voxdo/jobs";
+import { deleteFromS3, generateS3Key, uploadBufferToS3 } from "@voxdo/storage";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 

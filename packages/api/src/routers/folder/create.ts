@@ -1,4 +1,4 @@
-import { Folder } from "@acme/db";
+import { Folder } from "@voxdo/db";
 import { z } from "zod";
 
 import { protectedProcedure } from "../../orpc";

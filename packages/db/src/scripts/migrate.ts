@@ -27,7 +27,7 @@ import * as schema from "../schema";
  * - everything else: node-postgres over TCP, on the direct port.
  *
  * Plain console output and `process.env` on purpose: this is a CLI for
- * humans, and `@acme/config` is consumed from `dist/`, which would force a
+ * humans, and `@voxdo/config` is consumed from `dist/`, which would force a
  * build before the first migration on a fresh clone.
  */
 /**

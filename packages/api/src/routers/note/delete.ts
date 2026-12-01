@@ -1,5 +1,5 @@
-import { Note } from "@acme/db";
-import { dispatchAudioDeletion } from "@acme/jobs";
+import { Note } from "@voxdo/db";
+import { dispatchAudioDeletion } from "@voxdo/jobs";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 

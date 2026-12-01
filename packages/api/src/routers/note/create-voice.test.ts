@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { Note } from "@acme/db";
+import { Note } from "@voxdo/db";
 import { call } from "@orpc/server";
 import { eq } from "drizzle-orm";
 

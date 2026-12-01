@@ -50,16 +50,16 @@ export default async function createNextConfig(): Promise<NextConfig> {
     output: "standalone",
     /**
      * Workspace packages consumed as TypeScript source (`exports` → src/).
-     * Packages that ship a built `dist/` (@acme/config, @acme/emails,
-     * @acme/storage) don't belong here.
+     * Packages that ship a built `dist/` (@voxdo/config, @voxdo/emails,
+     * @voxdo/storage) don't belong here.
      */
     transpilePackages: [
-      "@acme/api",
-      "@acme/auth",
-      "@acme/db",
-      "@acme/jobs",
-      "@acme/ui",
-      "@acme/validators",
+      "@voxdo/api",
+      "@voxdo/auth",
+      "@voxdo/db",
+      "@voxdo/jobs",
+      "@voxdo/ui",
+      "@voxdo/validators",
     ],
     /** `Link href` / `router.push` are checked against the app's routes. */
     typedRoutes: true,

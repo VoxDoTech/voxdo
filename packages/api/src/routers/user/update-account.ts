@@ -1,5 +1,5 @@
-import { eq, user } from "@acme/db";
-import { accountFormSchema } from "@acme/validators";
+import { eq, user } from "@voxdo/db";
+import { accountFormSchema } from "@voxdo/validators";
 
 import { protectedProcedure } from "../../orpc";
 

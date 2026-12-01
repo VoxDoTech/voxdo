@@ -1,5 +1,5 @@
 {
-  "name": "@acme/auth",
+  "name": "@voxdo/auth",
   "private": true,
   "type": "module",
   "exports": {
@@ -18,12 +18,12 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@acme/config": "workspace:*",
-    "@acme/db": "workspace:*",
+    "@voxdo/config": "workspace:*",
+    "@voxdo/db": "workspace:*",
     "better-auth": "1.7.29"
   },
   "devDependencies": {
-    "@acme/tsconfig": "workspace:*",
+    "@voxdo/tsconfig": "workspace:*",
     "@better-auth/cli": "1.4.21",
     "@types/bun": "1.4.5",
     "@types/node": "26.6.11",

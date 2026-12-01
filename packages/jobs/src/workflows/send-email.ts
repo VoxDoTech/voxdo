@@ -1,10 +1,10 @@
-import { sendTemplateEmail, type TemplateEmail } from "@acme/emails";
+import { sendTemplateEmail, type TemplateEmail } from "@voxdo/emails";
 import { task } from "@trigger.dev/sdk";
 
 /**
  * Sends a template email from Trigger.dev, with retries.
  *
- * Enqueue it through `dispatchEmail` from `@acme/jobs`, which falls back to
+ * Enqueue it through `dispatchEmail` from `@voxdo/jobs`, which falls back to
  * sending inline when Trigger.dev isn't configured.
  */
 export const sendEmailTask = task({

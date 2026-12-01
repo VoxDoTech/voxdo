@@ -1,5 +1,5 @@
 {
-  "name": "@acme/api",
+  "name": "@voxdo/api",
   "private": true,
   "type": "module",
   "exports": {
@@ -20,18 +20,18 @@
     "typecheck": "tsc --noEmit --emitDeclarationOnly false"
   },
   "dependencies": {
-    "@acme/auth": "workspace:*",
-    "@acme/config": "workspace:*",
-    "@acme/db": "workspace:*",
-    "@acme/jobs": "workspace:*",
-    "@acme/storage": "workspace:*",
-    "@acme/validators": "workspace:*",
+    "@voxdo/auth": "workspace:*",
+    "@voxdo/config": "workspace:*",
+    "@voxdo/db": "workspace:*",
+    "@voxdo/jobs": "workspace:*",
+    "@voxdo/storage": "workspace:*",
+    "@voxdo/validators": "workspace:*",
     "@orpc/server": "2.0.0-beta.53",
     "drizzle-orm": "0.45.4",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@acme/tsconfig": "workspace:*",
+    "@voxdo/tsconfig": "workspace:*",
     "@types/bun": "1.4.5",
     "@types/node": "26.6.11",
     "typescript": "7.0.2"

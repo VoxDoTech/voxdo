@@ -1,4 +1,4 @@
-import { Folder, Note, sql, user } from "@acme/db";
+import { Folder, Note, sql, user } from "@voxdo/db";
 
 import { adminProcedure } from "../../../orpc";
 

@@ -1,5 +1,5 @@
 {
-  "name": "@acme/mobile",
+  "name": "@voxdo/mobile",
   "private": true,
   "version": "0.0.3",
   "type": "module",
@@ -19,7 +19,7 @@
     "ota": "bun --env-file=../../.env scripts/publish-ota.ts"
   },
   "dependencies": {
-    "@acme/api": "workspace:*",
+    "@voxdo/api": "workspace:*",
     "@capacitor/core": "^9.0.0",
     "@capacitor/preferences": "^9.0.2",
     "@capawesome/capacitor-live-update": "8.8.2",
@@ -30,8 +30,8 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@acme/storage": "workspace:*",
-    "@acme/tsconfig": "workspace:*",
+    "@voxdo/storage": "workspace:*",
+    "@voxdo/tsconfig": "workspace:*",
     "@capacitor/android": "^9.0.0",
     "@capacitor/cli": "^9.0.0",
     "@types/node": "26.6.11",

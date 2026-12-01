@@ -30,7 +30,7 @@ export const env = createEnv({
     // Comma-separated list of emails granted `adminProcedure` access
     ADMIN_EMAILS: z.string().optional(),
 
-    // Trigger.dev (background jobs). Unset: @acme/jobs runs work inline.
+    // Trigger.dev (background jobs). Unset: @voxdo/jobs runs work inline.
     TRIGGER_SECRET_KEY: z.string().optional(),
     TRIGGER_PROJECT_REF: z.string().optional(),
 

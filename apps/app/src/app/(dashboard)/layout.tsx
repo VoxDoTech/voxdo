@@ -1,12 +1,12 @@
-import { isAdmin } from "@acme/auth/roles";
-import { paths } from "@acme/config";
+import { isAdmin } from "@voxdo/auth/roles";
+import { paths } from "@voxdo/config";
 import {
   Sidebar,
   SidebarContent,
   SidebarInset,
   SidebarProvider,
   Skeleton,
-} from "@acme/ui";
+} from "@voxdo/ui";
 import { redirect } from "next/navigation";
 import { type ReactNode, Suspense } from "react";
 import { getSession } from "~/auth/server";

@@ -1,10 +1,10 @@
-import { deleteFromS3 } from "@acme/storage";
+import { deleteFromS3 } from "@voxdo/storage";
 import { task } from "@trigger.dev/sdk";
 
 /**
  * Deletes a voice note's recording from S3 after the note row is gone.
  *
- * Enqueue it through `dispatchAudioDeletion` from `@acme/jobs`, which
+ * Enqueue it through `dispatchAudioDeletion` from `@voxdo/jobs`, which
  * deletes inline when Trigger.dev isn't configured.
  */
 export const deleteAudioTask = task({

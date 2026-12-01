@@ -1,4 +1,4 @@
-import { Folder } from "@acme/db";
+import { Folder } from "@voxdo/db";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 

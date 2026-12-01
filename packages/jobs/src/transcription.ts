@@ -1,6 +1,6 @@
-import { env, logger } from "@acme/config";
-import { db, Note } from "@acme/db";
-import { downloadFromS3 } from "@acme/storage";
+import { env, logger } from "@voxdo/config";
+import { db, Note } from "@voxdo/db";
+import { downloadFromS3 } from "@voxdo/storage";
 import { eq, sql } from "drizzle-orm";
 
 export interface TranscribeNoteInput {
@@ -36,7 +36,7 @@ const GIGA_AM_TIMEOUT_MS = 10 * 60 * 1000;
  * Downloads the recording from S3, sends it to the GigaAM
  * `/api/transcribe-sync` endpoint and writes the transcript back to the
  * note. Shared by the Trigger.dev task and the inline fallback — safe to call
- * from `@acme/jobs` without a Trigger.dev key.
+ * from `@voxdo/jobs` without a Trigger.dev key.
  */
 export async function transcribeNote(
   input: TranscribeNoteInput,

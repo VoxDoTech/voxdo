@@ -1,6 +1,6 @@
-import type { Session } from "@acme/auth";
-import { type Database, user } from "@acme/db";
-import { createTestDb } from "@acme/db/testing";
+import type { Session } from "@voxdo/auth";
+import { type Database, user } from "@voxdo/db";
+import { createTestDb } from "@voxdo/db/testing";
 
 import { createORPCContext } from "../src/orpc";
 

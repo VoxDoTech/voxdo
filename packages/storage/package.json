@@ -1,5 +1,5 @@
 {
-  "name": "@acme/storage",
+  "name": "@voxdo/storage",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -23,13 +23,13 @@
     "test": "bun test"
   },
   "dependencies": {
-    "@acme/config": "workspace:*",
+    "@voxdo/config": "workspace:*",
     "@aws-sdk/client-s3": "3.1181.0",
     "@aws-sdk/s3-request-presigner": "3.1181.0",
     "@vercel/blob": "2.9.0"
   },
   "devDependencies": {
-    "@acme/tsconfig": "workspace:*",
+    "@voxdo/tsconfig": "workspace:*",
     "@types/node": "26.6.11",
     "tsdown": "0.23.7",
     "typescript": "7.0.2"

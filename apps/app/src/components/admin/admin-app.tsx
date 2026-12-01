@@ -12,7 +12,7 @@ import {
   TableHeader,
   TableRow,
   toast,
-} from "@acme/ui";
+} from "@voxdo/ui";
 import { IconShield, IconUser, IconUsers } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useState } from "react";

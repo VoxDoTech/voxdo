@@ -1,6 +1,6 @@
 "use client";
 
-import { paths } from "@acme/config";
+import { paths } from "@voxdo/config";
 import {
   Badge,
   Button,
@@ -12,7 +12,7 @@ import {
   SelectValue,
   Textarea,
   toast,
-} from "@acme/ui";
+} from "@voxdo/ui";
 import {
   IconCheck,
   IconFolder,

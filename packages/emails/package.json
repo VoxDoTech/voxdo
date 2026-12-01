@@ -1,5 +1,5 @@
 {
-  "name": "@acme/emails",
+  "name": "@voxdo/emails",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -24,7 +24,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@acme/config": "workspace:*",
+    "@voxdo/config": "workspace:*",
     "@radix-ui/colors": "3.0.0",
     "@react-email/components": "1.0.12",
     "nodemailer": "^10.6.2",
@@ -34,7 +34,7 @@
     "resend": "^6.41.0"
   },
   "devDependencies": {
-    "@acme/tsconfig": "workspace:*",
+    "@voxdo/tsconfig": "workspace:*",
     "@react-email/preview-server": "5.2.10",
     "@types/node": "26.6.11",
     "@types/nodemailer": "^8.0.2",

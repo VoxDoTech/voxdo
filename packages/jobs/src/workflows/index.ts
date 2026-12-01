@@ -1,8 +1,8 @@
 /**
- * Trigger.dev task declarations (`@acme/jobs/workflows`).
+ * Trigger.dev task declarations (`@voxdo/jobs/workflows`).
  *
- * These modules pull in the task runtime dependencies (`@acme/db`,
- * `@acme/storage`, `@acme/emails`). App code should go through `@acme/jobs`
+ * These modules pull in the task runtime dependencies (`@voxdo/db`,
+ * `@voxdo/storage`, `@voxdo/emails`). App code should go through `@voxdo/jobs`
  * instead, which triggers tasks by id with type-only imports.
  */
 

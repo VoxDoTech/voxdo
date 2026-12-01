@@ -70,13 +70,13 @@ console.log(
   `Bundled ${files.size} files, ${zipped.length} bytes, sha256 ${checksum}`,
 );
 
-// @acme/storage compiles to dist/ — make sure it is built before importing.
+// @voxdo/storage compiles to dist/ — make sure it is built before importing.
 await run(
-  ["bun", "turbo", "build", "-F", "@acme/storage"],
+  ["bun", "turbo", "build", "-F", "@voxdo/storage"],
   join(root, "../.."),
 );
 
-const { uploadBufferToS3 } = await import("@acme/storage");
+const { uploadBufferToS3 } = await import("@voxdo/storage");
 
 const zipKey = `mobile-updates/${version}.zip`;
 await uploadBufferToS3(zipKey, Buffer.from(zipped), "application/zip");

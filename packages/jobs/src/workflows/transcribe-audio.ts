@@ -9,7 +9,7 @@ const MAX_ATTEMPTS = 4;
  * Transcribes a voice note's audio via the self-hosted GigaAM service and
  * writes the transcript back to the note row.
  *
- * Enqueue it through `dispatchTranscription` from `@acme/jobs`, which runs
+ * Enqueue it through `dispatchTranscription` from `@voxdo/jobs`, which runs
  * the same logic inline when Trigger.dev isn't configured.
  */
 export const transcribeAudioTask = task({

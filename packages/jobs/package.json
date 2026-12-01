@@ -1,5 +1,5 @@
 {
-  "name": "@acme/jobs",
+  "name": "@voxdo/jobs",
   "private": true,
   "type": "module",
   "exports": {
@@ -24,16 +24,16 @@
     "typecheck": "tsc --noEmit --emitDeclarationOnly false"
   },
   "dependencies": {
-    "@acme/config": "workspace:*",
-    "@acme/db": "workspace:*",
-    "@acme/emails": "workspace:*",
-    "@acme/storage": "workspace:*",
+    "@voxdo/config": "workspace:*",
+    "@voxdo/db": "workspace:*",
+    "@voxdo/emails": "workspace:*",
+    "@voxdo/storage": "workspace:*",
     "@trigger.dev/sdk": "4.8.10",
     "drizzle-orm": "0.45.4",
     "import-in-the-middle": "3.6.0"
   },
   "devDependencies": {
-    "@acme/tsconfig": "workspace:*",
+    "@voxdo/tsconfig": "workspace:*",
     "@types/node": "26.6.11",
     "trigger.dev": "4.8.10",
     "typescript": "7.0.2"

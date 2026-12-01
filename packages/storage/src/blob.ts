@@ -1,4 +1,4 @@
-import { env, logger } from "@acme/config";
+import { env, logger } from "@voxdo/config";
 import { del, get, issueSignedToken, presignUrl, put } from "@vercel/blob";
 
 /**

@@ -1,5 +1,5 @@
-import { logger } from "@acme/config";
-import { downloadFromS3, getDownloadUrl } from "@acme/storage";
+import { logger } from "@voxdo/config";
+import { downloadFromS3, getDownloadUrl } from "@voxdo/storage";
 import { z } from "zod";
 import { handleCorsPreflight, withCors } from "~/lib/cors";
 

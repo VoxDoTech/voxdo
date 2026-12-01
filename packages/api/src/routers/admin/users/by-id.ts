@@ -1,4 +1,4 @@
-import { eq, user } from "@acme/db";
+import { eq, user } from "@voxdo/db";
 import { z } from "zod";
 
 import { adminProcedure } from "../../../orpc";

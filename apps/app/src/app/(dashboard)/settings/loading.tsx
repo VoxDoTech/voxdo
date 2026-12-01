@@ -1,4 +1,4 @@
-import { Skeleton } from "@acme/ui";
+import { Skeleton } from "@voxdo/ui";
 
 import {
   SettingsFormSkeleton,

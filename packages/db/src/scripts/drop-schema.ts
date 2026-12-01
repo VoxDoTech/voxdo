@@ -1,4 +1,4 @@
-import { logger } from "@acme/config";
+import { logger } from "@voxdo/config";
 import { sql } from "drizzle-orm";
 import { db } from "../client";
 

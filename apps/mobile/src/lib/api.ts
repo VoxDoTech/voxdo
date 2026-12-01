@@ -1,4 +1,4 @@
-import type { AppRouter } from "@acme/api";
+import type { AppRouter } from "@voxdo/api";
 import { Preferences } from "@capacitor/preferences";
 import { createORPCClient } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";

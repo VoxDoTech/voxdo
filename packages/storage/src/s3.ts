@@ -1,4 +1,4 @@
-import { env, logger } from "@acme/config";
+import { env, logger } from "@voxdo/config";
 import {
   DeleteObjectCommand,
   GetObjectCommand,

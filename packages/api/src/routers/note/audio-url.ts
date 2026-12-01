@@ -1,5 +1,5 @@
-import { Note } from "@acme/db";
-import { getDownloadUrl } from "@acme/storage";
+import { Note } from "@voxdo/db";
+import { getDownloadUrl } from "@voxdo/storage";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 
