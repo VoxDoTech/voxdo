@@ -3,14 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "bun --env-file=../../.env run next build",
+    "build": "NODE_OPTIONS=--no-experimental-webstorage bun --env-file=../../.env run next build",
     "clean": "git clean -xdf .cache .next .turbo node_modules",
-    "dev": "bun --env-file=../../.env run next dev",
+    "dev": "NODE_OPTIONS=--no-experimental-webstorage bun --env-file=../../.env run next dev",
     "e2e": "playwright test",
     "format": "biome format .",
     "lint": "biome lint .",
     "check": "biome check .",
-    "start": "bun --env-file=../../.env run next start",
+    "start": "NODE_OPTIONS=--no-experimental-webstorage bun --env-file=../../.env run next start",
     "test": "bun test",
     "typecheck": "bun --env-file=../../.env run next typegen && tsc --noEmit"
   },

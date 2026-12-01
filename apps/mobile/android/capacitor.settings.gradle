@@ -7,4 +7,4 @@ include ':capacitor-preferences'
 project(':capacitor-preferences').projectDir = new File('../../../node_modules/.bun/@capacitor+preferences@9.0.2+2e013bd82127cb03/node_modules/@capacitor/preferences/android')
 
 include ':capawesome-capacitor-live-update'
-project(':capawesome-capacitor-live-update').projectDir = new File('../../../node_modules/.bun/@capawesome+capacitor-live-update@8.8.2+2e013bd82127cb03/node_modules/@capawesome/capacitor-live-update/android')
+project(':capawesome-capacitor-live-update').projectDir = new File('../../../node_modules/.bun/@capawesome+capacitor-live-update@8.10.0+2e013bd82127cb03/node_modules/@capawesome/capacitor-live-update/android')
