@@ -35,6 +35,11 @@ jobs:
       - name: Setup
         uses: ./tooling/github/setup
 
+      # @voxdo/config, @voxdo/storage and @voxdo/emails resolve to dist/, which
+      # is gitignored — the Trigger.dev bundler needs it built first.
+      - name: Build workspace dependencies
+        run: bun turbo run build --filter=@voxdo/jobs...
+
       # Uses the pinned CLI from devDependencies — `npx trigger.dev@latest`
       # fails the deploy on version mismatch with @trigger.dev/sdk.
       # TRIGGER_PROJECT_REF is read by packages/jobs/trigger.config.ts.
