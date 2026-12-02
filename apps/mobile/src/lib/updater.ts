@@ -50,6 +50,40 @@ export async function markAppReady(): Promise<void> {
 }
 
 /**
+ * Live Update keeps the selected web bundle across APK updates. When the
+ * user installs a newer binary manually, an older OTA bundle can therefore
+ * keep running forever. Reset those outdated bundles; newer/equal OTA
+ * bundles remain valid.
+ *
+ * Returns true when a reset was triggered and the web view is reloading.
+ */
+export async function resetOutdatedBundle(): Promise<boolean> {
+  if (!isNative()) return false;
+  try {
+    const [current, version] = await Promise.all([
+      LiveUpdate.getCurrentBundle(),
+      LiveUpdate.getVersionName(),
+    ]);
+    if (
+      !current.bundleId ||
+      compareVersions(current.bundleId, version.versionName) >= 0
+    ) {
+      return false;
+    }
+    console.warn("Resetting outdated live update bundle", {
+      bundleId: current.bundleId,
+      versionName: version.versionName,
+    });
+    await LiveUpdate.reset();
+    await LiveUpdate.reload();
+    return true;
+  } catch (error) {
+    console.warn("LiveUpdate compatibility check failed", error);
+    return false;
+  }
+}
+
+/**
  * Checks for a newer bundle, downloads and stages it.
  * Returns the staged version, or null when up to date / unavailable.
  */

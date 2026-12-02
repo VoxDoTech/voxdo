@@ -2129,6 +2129,31 @@ html[data-theme="light"] .segment.active {
   margin-top: 8px;
 }
 
+.connection-diagnostics {
+  width: min(100%, 420px);
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-align: left;
+}
+
+.connection-diagnostics summary {
+  cursor: pointer;
+  text-align: center;
+}
+
+.connection-diagnostics pre {
+  max-height: 180px;
+  margin: 8px 0 0;
+  padding: 10px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  white-space: pre-wrap;
+  user-select: text;
+}
+
 .splash-mark {
   position: relative;
   display: grid;

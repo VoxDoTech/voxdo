@@ -20,6 +20,12 @@ const config: CapacitorConfig = {
     allowMixedContent: cleartext,
   },
   plugins: {
+    CapacitorHttp: {
+      // Route fetch/XHR through Android's native network stack instead of the
+      // WebView/Chromium one, which can keep stale connections across VPN
+      // network switches. Native requests are also not subject to CORS.
+      enabled: true,
+    },
     LiveUpdate: {
       // Rollback protection: if a freshly applied OTA bundle doesn't call
       // `ready()` within 10s of app start, revert to the bundled version.

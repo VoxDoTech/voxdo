@@ -10,9 +10,15 @@ import {
 import { Icon } from "./components/Icon";
 import { ToastProvider, useToast } from "./components/Toast";
 import { API_URL, fetchSession, type SessionUser } from "./lib/api";
+import { collectConnectionDiagnostics } from "./lib/connection-diagnostics";
 import { initials } from "./lib/format";
 import { applyTheme, readTheme, storeTheme, type ThemeMode } from "./lib/theme";
-import { applyUpdate, checkForUpdate, markAppReady } from "./lib/updater";
+import {
+  applyUpdate,
+  checkForUpdate,
+  markAppReady,
+  resetOutdatedBundle,
+} from "./lib/updater";
 import {
   getVoiceUploadsSnapshot,
   setVoiceUploadUser,
@@ -44,6 +50,9 @@ function Root() {
   const toast = useToast();
   const [user, setUser] = useState<SessionUser | null | undefined>(undefined);
   const [sessionError, setSessionError] = useState(false);
+  const [connectionDiagnostics, setConnectionDiagnostics] = useState<string[]>(
+    [],
+  );
   const [tab, setTab] = useState<Tab>("tasks");
   const [detail, setDetail] = useState<Note | null>(null);
   const [notesVersion, setNotesVersion] = useState(0);
@@ -57,21 +66,33 @@ function Root() {
     getVoiceUploadsSnapshot,
   );
 
-  // OTA updates: confirm the app booted fine (rollback protection), then
-  // fetch and stage a newer web bundle in the background if one exists.
+  // OTA updates: confirm the app booted fine (rollback protection), drop
+  // bundles older than the installed binary, then stage a newer web bundle.
   useEffect(() => {
-    void markAppReady();
-    void checkForUpdate().then((version) => {
-      if (version) setUpdateReady(version);
-    });
+    void (async () => {
+      await markAppReady();
+      if (await resetOutdatedBundle()) return;
+      void checkForUpdate().then((version) => {
+        if (version) setUpdateReady(version);
+      });
+    })();
   }, []);
 
   const refreshSession = useCallback(async () => {
     try {
       setUser(await fetchSession());
       setSessionError(false);
-    } catch {
+    } catch (error) {
       setSessionError(true);
+      setConnectionDiagnostics(["Собираем диагностику…"]);
+      void collectConnectionDiagnostics(error).then(
+        setConnectionDiagnostics,
+        (diagnosticsError) => {
+          setConnectionDiagnostics([
+            `Не удалось собрать диагностику: ${String(diagnosticsError)}`,
+          ]);
+        },
+      );
     }
   }, []);
 
@@ -151,6 +172,10 @@ function Root() {
         >
           Повторить
         </button>
+        <details className="connection-diagnostics">
+          <summary>Диагностика</summary>
+          <pre>{connectionDiagnostics.join("\n")}</pre>
+        </details>
       </div>
     ) : (
       <div className="splash">
